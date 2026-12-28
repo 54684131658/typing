@@ -1,0 +1,3429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c111b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef4fb" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="指尖练习">
+<meta name="description" content="指尖练习：从幼儿园启蒙到五笔的零基础打字训练，含指法、拼音、九键、偏旁部首与五笔课程，可离线使用。">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>指尖练习 · 打字训练</title>
+<style>
+  :root{
+    --panel: rgba(255,255,255,.05);
+    --panel2: rgba(255,255,255,.03);
+    --line: rgba(255,255,255,.10);
+    --text: #e8efff;
+    --muted: #8d9cb6;
+    --accent: #4dd0e1;
+    --ok: #4ade80;
+    --bad: #ff5a5f;
+    --shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
+  body.light{
+    --panel: #ffffff;
+    --panel2: #f4f8fd;
+    --line: #dce7f4;
+    --text: #17202e;
+    --muted: #6b7c92;
+    --accent: #0e9fb2;
+    --ok: #16a34a;
+    --bad: #e11d48;
+    --shadow: 0 10px 26px rgba(20,50,90,.10);
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    padding: 18px 16px 46px;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: radial-gradient(1100px 560px at 18% -12%, #1b2740 0%, #0c111b 55%, #080b12 100%);
+    background-attachment: fixed;
+  }
+  body.light{ background: radial-gradient(1100px 560px at 18% -12%, #e6f2ff 0%, #f8fbff 55%, #eef4fb 100%); background-attachment: fixed; }
+  .wrap{ max-width: 1060px; margin: 0 auto; }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .brand{ font-size:19px; font-weight:700; letter-spacing:.5px; display:flex; align-items:center; gap:8px; }
+  .brand small{ font-weight:400; font-size:12px; color:var(--muted); letter-spacing:0; }
+  .controls{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  select, .btn{
+    font: inherit; font-size: 13px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 11px;
+    cursor: pointer;
+    transition: .18s;
+    backdrop-filter: blur(6px);
+  }
+  select:hover, .btn:hover{ border-color: var(--accent); }
+  .btn.primary{ background: var(--accent); color:#06202a; border-color: transparent; font-weight:700; }
+  body.light .btn.primary{ color:#fff; }
+  .btn.ghost{ background: transparent; }
+
+  /* ---------- 数据条 ---------- */
+  .statbar{ display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+  .stat{
+    background: var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding: 10px 14px; box-shadow: var(--shadow); backdrop-filter: blur(8px);
+    min-width:0;
+  }
+  .stat .label{ font-size: 11px; letter-spacing:1px; color: var(--muted); text-transform: uppercase; }
+  .stat .value{ display:block; font-size: 26px; font-weight: 760; line-height:1.15; font-variant-numeric: tabular-nums; }
+  .stat .unit{ font-size:11px; color: var(--muted); margin-left:3px; }
+  .bar{ height:5px; border-radius:99px; background: var(--panel2); margin-top:8px; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:0%; border-radius:99px; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .12s linear; }
+
+  /* ---------- 通用卡片 ---------- */
+  .card{
+    background: var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:16px; margin-bottom:14px; box-shadow: var(--shadow); backdrop-filter: blur(8px);
+  }
+  .card h3{ margin:0 0 12px; font-size:14px; font-weight:650; letter-spacing:.4px; display:flex; align-items:center; gap:7px; }
+  .card h3::before{ content:''; width:4px; height:14px; border-radius:2px; background: var(--accent); }
+
+  /* ---------- 打字区 ---------- */
+  .typing-area{ position:relative; border-radius:12px; padding:16px 18px; background: var(--panel2); border:1px solid var(--line); cursor:text; min-height:110px; }
+  .text{ font-size:20px; line-height:2; letter-spacing:.4px; white-space:pre-wrap; word-break:break-word; user-select:none; }
+  .text .ch{ color: var(--muted); border-radius:3px; }
+  .text .ch.correct{ color: var(--ok); }
+  .text .ch.wrong{ color: var(--bad); background: rgba(255,90,95,.16); }
+  .text .ch.current{ background: rgba(77,208,225,.24); box-shadow: inset 0 -2px 0 var(--accent); color: var(--text); }
+  textarea#input{
+    position:absolute; inset:0; width:100%; height:100%;
+    border:0; outline:none; resize:none; padding:16px 18px;
+    background: transparent; color: transparent; caret-color: transparent;
+    font: inherit; font-size:20px; line-height:2;
+    letter-spacing:.4px; z-index:2; cursor:text;
+  }
+  #input::selection{ background: rgba(77,208,225,.2); }
+  .hint{ font-size:12px; color: var(--muted); margin-top:10px; display:flex; flex-wrap:wrap; gap:14px; }
+  .hint b{ color: var(--text); font-weight:600; }
+  .pause-mask{
+    position:absolute; inset:0; z-index:4; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(8,12,20,.72); backdrop-filter: blur(3px);
+    font-size:15px; font-weight:600; letter-spacing:.6px; cursor:pointer; color:#e8efff;
+  }
+  .pause-mask.hidden{ display:none; }
+  body.light .pause-mask{ background: rgba(240,246,255,.86); color:#17202e; }
+
+  /* ---------- 虚拟键盘 ---------- */
+  .kb-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
+  .kb-head span:first-child{ font-size:13px; font-weight:650; color:var(--muted); letter-spacing:.5px; }
+  #fingerTip{ font-size:12.5px; color: var(--accent); font-weight:600; }
+  .keyboard{ max-width: 880px; margin:0 auto; display:flex; flex-direction:column; gap:7px; user-select:none; }
+  .kb-row{ display:flex; gap:6px; }
+  .key{
+    flex: 1 1 0; min-width:0; height: 44px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius: 9px; font-size: 12.5px; font-weight:600;
+    background: var(--fcs, rgba(255,255,255,.06));
+    border: 1px solid var(--line); border-bottom: 3px solid var(--fc, #888);
+    color: var(--text); transition: transform .1s, background .16s, box-shadow .16s;
+    white-space: nowrap; overflow:hidden;
+  }
+  .key.next{ background: var(--accent); color:#06202a; border-color: transparent; font-weight:800; transform: translateY(-2px); box-shadow: 0 0 16px rgba(77,208,225,.75); }
+  .key.shift-hint{ outline: 2px dashed var(--accent); outline-offset: 1px; }
+  .legend{ display:flex; flex-wrap:wrap; gap:8px 14px; justify-content:center; margin-top:14px; }
+  .legend .item{ display:flex; align-items:center; gap:6px; font-size:11.5px; color: var(--muted); padding:3px 8px; border-radius:8px; border:1px solid transparent; transition:.16s; }
+  .legend .item i{ width:10px; height:10px; border-radius:50%; display:block; }
+  .legend .item.lit{ color: var(--text); border-color: var(--accent); background: rgba(77,208,225,.14); font-weight:700; }
+
+  /* ---------- 分析 / 曲线 ---------- */
+  .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  .sub{ font-size:11.5px; letter-spacing:.6px; color: var(--muted); margin: 4px 0 8px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .chip{
+    position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:6px;
+    background: var(--panel2); border:1px solid var(--line); border-radius:9px;
+    padding: 5px 10px 7px; font-size: 13px; font-weight:650; min-width: 66px;
+  }
+  .chip b{ font-weight:500; font-size:11px; color: var(--bad); margin-left:auto; }
+  .chip i{ position:absolute; left:0; bottom:0; height:3px; background: var(--bad); border-radius:0 3px 3px 0; }
+  .empty{ font-size:12.5px; color: var(--muted); margin:6px 0; }
+  svg#chart{ width:100%; height:120px; display:block; }
+  .meta{ font-size:12px; color: var(--muted); margin-top:6px; display:flex; gap:14px; flex-wrap:wrap; }
+  .meta b{ color: var(--text); }
+
+  /* ---------- 结算弹窗 ---------- */
+  .modal-mask{
+    position: fixed; inset:0; z-index: 60; display:none;
+    align-items:center; justify-content:center; padding:20px;
+    background: rgba(6,10,18,.72); backdrop-filter: blur(6px);
+  }
+  .modal-mask.show{ display:flex; }
+  .modal{
+    width: min(620px, 100%); max-height: 88vh; overflow:auto;
+    background: var(--panel); border:1px solid var(--line); border-radius: 20px;
+    padding: 22px; box-shadow: var(--shadow); animation: pop .22s ease-out;
+    background-color: #131b2a;
+  }
+  body.light .modal{ background-color:#fff; }
+  @keyframes pop{ from{ transform: translateY(14px) scale(.97); opacity:0; } to{ transform:none; opacity:1; } }
+  .modal h2{ margin:0 0 16px; font-size:19px; }
+  .result-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:16px; }
+  .res{ background: var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .res span{ display:block; font-size:11px; color:var(--muted); letter-spacing:.5px; }
+  .res strong{ font-size: 20px; font-variant-numeric: tabular-nums; }
+  .res strong em{ font-style:normal; font-size:11px; color:var(--muted); font-weight:400; margin-left:2px; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+  .analysis-title{ font-size:13px; font-weight:650; margin: 6px 0 8px; }
+
+  @media (max-width: 760px){
+    .statbar{ grid-template-columns: 1fr 1fr; }
+    .grid2{ grid-template-columns: 1fr; }
+    .result-grid{ grid-template-columns: 1fr 1fr; }
+    .text, textarea#input{ font-size:17px; }
+    .key{ height:38px; font-size:11px; }
+  }
+
+  /* ================= 零基础课堂 ================= */
+  #lessonEntry .roadmap{ display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 12px; }
+  #lessonEntry .roadmap span{
+    font-size:12px; padding:4px 10px; border-radius:99px;
+    background: var(--panel2); border:1px solid var(--line); color: var(--muted);
+  }
+  #lessonEntry .roadmap span b{ color: var(--accent); }
+  .class-mask{
+    position: fixed; inset:0; z-index: 80; display:none; padding: 14px;
+    background: rgba(5,9,16,.84); backdrop-filter: blur(6px);
+  }
+  .class-mask.show{ display:flex; justify-content:center; }
+  .class-panel{
+    width: min(1180px, 100%); display:flex; flex-direction:column;
+    background:#121a29; border:1px solid var(--line); border-radius:18px;
+    overflow:hidden; box-shadow: var(--shadow);
+  }
+  body.light .class-panel{ background:#fff; }
+  .class-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); }
+  .class-head h2{ margin:0; font-size:17px; }
+  .class-body{ display:flex; min-height:0; flex:1; overflow:hidden; }
+  #stageList{
+    width: 232px; flex: 0 0 232px; overflow:auto; padding: 12px;
+    border-right:1px solid var(--line); background: var(--panel2);
+  }
+  #stageList .stg-title{ font-size:11.5px; letter-spacing:.6px; color: var(--muted); margin: 12px 2px 6px; }
+  #stageList .stg-title:first-child{ margin-top:2px; }
+  #stageList .lsn{
+    display:flex; gap:8px; align-items:flex-start; width:100%; text-align:left;
+    font: inherit; font-size:13px; color: var(--text); cursor:pointer;
+    background: transparent; border:1px solid transparent; border-radius:10px;
+    padding:8px 10px; margin-bottom:4px; line-height:1.45; transition:.15s;
+  }
+  #stageList .lsn:hover{ background: var(--panel); border-color: var(--line); }
+  #stageList .lsn.active{ background: rgba(77,208,225,.16); border-color: var(--accent); font-weight:650; }
+  #stageList .lsn .mk{ flex:0 0 auto; }
+  #stageList .lsn.done .mk{ color: var(--ok); }
+  #lessonPane{ flex:1; min-width:0; overflow:auto; padding: 18px 22px 46px; }
+  #lessonPane h3{ margin:0 0 6px; font-size:19px; }
+  .lsn-meta{ font-size:12px; color: var(--muted); margin-bottom:14px; }
+  .lsn-body{ font-size:14.5px; line-height:1.85; }
+  .lsn-body p{ margin: 8px 0; }
+  .lsn-body ul{ margin:8px 0; padding-left: 20px; }
+  .lsn-body li{ margin:4px 0; }
+  .lsn-body b{ color: var(--accent); }
+  .lsn-body .box{
+    background: var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding: 10px 14px; margin: 10px 0; font-size: 13.5px;
+  }
+  table.wbt{ width:100%; border-collapse: collapse; margin: 10px 0 14px; font-size:13px; }
+  table.wbt th, table.wbt td{ border:1px solid var(--line); padding: 6px 8px; text-align:center; }
+  table.wbt th{ background: var(--panel2); font-weight:600; color: var(--muted); font-size:12px; }
+  table.wbt td b{ font-size:15px; }
+  .kbd-line{ font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:12.5px; }
+
+  /* 关卡练习区 */
+  .drill-wrap{ margin-top:18px; border-top:1px dashed var(--line); padding-top:14px; }
+  .drill-wrap .dw-title{ font-size:13px; font-weight:650; color: var(--muted); letter-spacing:.5px; margin-bottom:8px; }
+  .drill-card{ background: var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; }
+  .drill-card .d-label{ font-size:13px; color: var(--text); margin-bottom:6px; font-weight:600; }
+  .drill-area{ position:relative; border-radius:10px; padding:12px 14px; background: rgba(255,255,255,.04); border:1px solid var(--line); cursor:text; }
+  body.light .drill-area{ background:#f7fbff; }
+  .drill-area .text{ font-size:19px; line-height:1.9; }
+  textarea.d-input{
+    position:absolute; inset:0; width:100%; height:100%; border:0; outline:none; resize:none;
+    padding:12px 14px; background:transparent; color:transparent; caret-color:transparent;
+    font: inherit; font-size:19px; line-height:1.9; letter-spacing:.4px; z-index:2; cursor:text;
+  }
+  .drill-ok{ font-size:13px; color: var(--ok); font-weight:700; margin-top:8px; }
+  .drill-hint{ font-size:12px; color: var(--muted); margin-top:8px; }
+  .mini-board{ margin: 10px 0; }
+
+  /* 九宫格 */
+  .t9pad{ max-width: 300px; margin: 14px auto 6px; display:flex; flex-direction:column; gap:8px; }
+  .t9pad .kb-row{ gap:8px; }
+  .key.k9{
+    flex-direction:column; gap:0; height:58px; line-height:1.15;
+    font-size:16px; font-weight:700;
+  }
+  .key.k9 .sub{ font-size:9.5px; font-weight:500; opacity:.82; letter-spacing:1px; }
+  .t9pad .key.next{ transform: translateY(-2px) scale(1.04); }
+  .stage-badge{ display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; background: rgba(77,208,225,.16); color: var(--accent); margin-left:8px; vertical-align:middle; }
+  @media (max-width: 820px){
+    .class-body{ flex-direction: column; }
+    #stageList{ width:100%; flex:0 0 auto; max-height: 34vh; border-right:0; border-bottom:1px solid var(--line); }
+    #lessonPane{ padding: 14px; }
+  }
+
+  /* 课堂补充样式 */
+  .mini-board .key{ height: 34px; font-size: 11px; }
+  .drill-pass{ border-color: rgba(74,222,128,.55); }
+  .drill-card .drill-ok{ display:block; }
+
+  /* 练习卡片里的九宫格压缩一点，避免页面过长 */
+  .drill-card .t9pad{ max-width: 250px; gap: 6px; margin: 8px auto 4px; }
+  .drill-card .t9pad .kb-row{ gap: 6px; }
+  .drill-card .t9pad .key.k9{ height: 46px; font-size: 14px; }
+  .drill-card .t9pad .key.k9 .sub{ font-size: 8.5px; }
+
+
+  /* ================= 手机 / 触屏适配 ================= */
+  html{ -webkit-text-size-adjust: 100%; }
+  body{ -webkit-tap-highlight-color: transparent; }
+  select, .btn, .key, .lsn, .chip, .class-head .btn{ touch-action: manipulation; }
+  .key:active{ transform: translateY(1px) scale(.97); }
+  .key.pressed{ background: var(--accent) !important; color: #06202a !important; }
+  .toast{
+    position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(10px);
+    background: #0e1626; color: #e8efff; border: 1px solid var(--line);
+    padding: 9px 15px; border-radius: 99px; font-size: 13px; z-index: 120;
+    opacity: 0; transition: .22s; pointer-events: none; max-width: 88vw; text-align: center;
+  }
+  .toast.show{ opacity: 1; transform: translateX(-50%); }
+  body.light .toast{ background: #fff; color: #17202e; }
+
+  body.is-mobile{ padding: 12px 10px calc(38px + env(safe-area-inset-bottom)); }
+  body.is-mobile .brand{ font-size: 17px; }
+  body.is-mobile .brand small{ display: none; }
+  body.is-mobile .controls{ width: 100%; gap: 6px; }
+  body.is-mobile .controls select{ flex: 1 1 42%; font-size: 13px; padding: 9px 8px; }
+  body.is-mobile .controls .btn{ flex: 1 1 22%; font-size: 12.5px; padding: 9px 6px; }
+  body.is-mobile .statbar{ grid-template-columns: 1fr 1fr; gap: 8px; }
+  body.is-mobile .stat{ padding: 8px 11px; }
+  body.is-mobile .stat .value{ font-size: 21px; }
+  body.is-mobile .card{ padding: 12px; border-radius: 14px; }
+  body.is-mobile .typing-area{ padding: 12px; }
+  body.is-mobile .text, body.is-mobile textarea#input{ font-size: 18px; line-height: 1.85; }
+  body.is-mobile textarea#input{ padding: 12px; }
+  body.is-mobile .key{ height: 46px; font-size: 13.5px; border-radius: 10px; }
+  body.is-mobile .kb-row{ gap: 5px; }
+  body.is-mobile .keyboard{ gap: 6px; }
+  body.is-mobile .legend{ gap: 6px 10px; }
+  body.is-mobile .result-grid{ grid-template-columns: 1fr 1fr; }
+  body.is-mobile .modal{ padding: 16px; border-radius: 16px; }
+  body.is-mobile .class-panel{ border-radius: 14px; }
+  body.is-mobile #lessonPane{ padding: 12px 12px 32px; }
+  body.is-mobile .lsn-body{ font-size: 14px; }
+  body.is-mobile table.wbt{ font-size: 12px; }
+  table.wbt.vt td{ text-align:left; vertical-align:top; line-height:1.6; }
+  table.wbt.vt td:first-child{ white-space:nowrap; font-family: ui-monospace, Consolas, monospace; }
+  table.wbt.vt td:first-child b{ font-size:13px; font-weight:700; }
+  table.wbt.vt td:nth-child(2){ white-space:nowrap; color:var(--muted); }
+  @media (max-width: 760px){
+    table.wbt.vt{ font-size:12px; }
+    table.wbt.vt td:first-child, table.wbt.vt td:nth-child(2){ white-space:normal; }
+  }
+  #mobileTip{ display: none; font-size: 12px; line-height: 1.65; color: var(--muted); margin-top: 10px; }
+  body.is-mobile #mobileTip{ display: block; }
+  body.is-mobile.tapmode .keyboard{ box-shadow: inset 0 0 0 1px rgba(77,208,225,.18); border-radius: 12px; padding: 6px; }
+  body.is-mobile.tapmode .key{ cursor: pointer; }
+  body.is-mobile .keyboard.shift-on .key[data-key="shift-l"],
+  body.is-mobile .keyboard.shift-on .key[data-key="shift-r"]{ background: var(--accent); color: #06202a; border-color: transparent; }
+
+</style>
+<style>
+/* ===== 系统更新 ===== */
+.upd-card .upd-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.upd-card .upd-ver{ font-size:13px; color:var(--muted); }
+.upd-card .upd-ver b{ color:var(--text, inherit); }
+.upd-log{ margin:12px 0 0; padding:0; list-style:none; }
+.upd-log li{ font-size:13px; line-height:1.75; color:var(--muted); padding-left:16px; position:relative; }
+.upd-log li::before{ content:'·'; position:absolute; left:4px; }
+.upd-item{ margin:12px 0 0; }
+.upd-item .upd-item-v{ font-size:13px; font-weight:700; }
+.upd-item .upd-item-d{ font-size:12px; color:var(--muted); margin-left:8px; font-weight:400; }
+.upd-item ul{ margin:6px 0 0; padding-left:18px; }
+.upd-item li{ font-size:13px; line-height:1.75; color:var(--muted); }
+.upd-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+
+#updateBar{
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 140%); z-index: 9999;
+  display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 24px); box-sizing: border-box;
+  padding: 10px 12px 10px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+  box-shadow: 0 12px 32px rgba(0,0,0,.35);
+  font-size: 13.5px; line-height: 1.4;
+  transition: transform .28s ease, opacity .28s ease; opacity: 0;
+}
+#updateBar.show{ transform: translate(-50%, 0); opacity: 1; }
+#updateBar .upd-text{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#updateBar button{
+  border: 0; border-radius: 10px; padding: 7px 12px; cursor: pointer;
+  font-size: 13px; font-weight: 700; font-family: inherit;
+  background: #fff; color: #2563eb;
+}
+#updateBar .upd-x{ background: rgba(255,255,255,.18); color: #fff; font-weight: 400; padding: 7px 10px; }
+body.is-mobile #updateBar{ width: calc(100vw - 20px); font-size: 13px; }
+@media (max-width: 760px){
+  .upd-card .upd-head{ align-items:flex-start; }
+  .upd-actions .btn{ flex: 1 1 40%; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">⌨️ 指尖练习 <small>指法 · 内容 · 数据 · 反馈</small></div>
+    <div class="controls">
+      <select id="contentSel" title="练习内容">
+        <option value="zh" selected>中文文章</option>
+        <option value="en">英文单词</option>
+        <option value="code">编程代码</option>
+      </select>
+      <select id="levelSel" title="难度">
+        <option value="easy">新手（短句）</option>
+        <option value="medium" selected>进阶（长文）</option>
+        <option value="hard">专业（长篇 / 复杂代码）</option>
+      </select>
+      <button class="btn" id="btnNew">换一篇</button>
+      <button class="btn" id="btnSound">🔊 音效：开</button>
+      <button class="btn" id="btnTheme">🌙 深色</button>
+      <button class="btn" id="btnInstall" style="display:none">📲 安装</button>
+    </div>
+  </div>
+
+  <div class="statbar">
+    <div class="stat">
+      <div class="label">进度</div>
+      <span class="value" id="progress">0%</span>
+      <div class="bar"><i id="progressBar"></i></div>
+    </div>
+    <div class="stat">
+      <div class="label">速度</div>
+      <span class="value" id="speed">0</span><span class="unit" id="speedUnit">字/分</span>
+    </div>
+    <div class="stat">
+      <div class="label">准确率</div>
+      <span class="value" id="acc">100%</span>
+    </div>
+    <div class="stat">
+      <div class="label">用时</div>
+      <span class="value" id="time">0.0</span><span class="unit">秒</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="typing-area" id="typingArea">
+      <div class="text" id="text"></div>
+      <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="打字输入区"></textarea>
+      <div class="pause-mask hidden" id="pauseMask">⏸ 已暂停（计时已停止）· 点击继续</div>
+    </div>
+    <div class="hint">
+      <span>打对：<b>绿色</b></span>
+      <span>打错：<b>红色闪烁 + 提示音</b></span>
+      <span>可退格修改</span>
+      <span>切换标签页会<b>自动暂停</b></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kb-head">
+      <span>虚拟键盘 · 手指分配</span>
+      <span id="fingerTip">下一步：—</span>
+    </div>
+    <div class="keyboard" id="keyboard"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>易错点分析</h3>
+      <div id="errorList"></div>
+    </div>
+    <div class="card">
+      <h3>进步曲线</h3>
+      <svg id="chart" viewBox="0 0 300 110" preserveAspectRatio="none"></svg>
+      <div class="meta" id="historyMeta"></div>
+    </div>
+  </div>
+
+  <div class="hint" style="justify-content:center; text-align:center;">
+    数据保存在浏览器 localStorage 中，关掉网页下次打开仍在（点击右上角「换一篇」可重新开始）。
+  </div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <h2 id="modalTitle">🎉 练习完成</h2>
+    <div class="result-grid" id="resultGrid"></div>
+    <div class="analysis-title">易错点分析</div>
+    <div id="modalAnalysis"></div>
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="btn" id="btnClose">关闭</button>
+      <button class="btn" id="btnNew2">换一篇</button>
+      <button class="btn primary" id="btnAgain">再练一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ 1. 文本库 ============ */
+const TEXTS = {
+  zh: {
+    unit: '字/分',
+    tiers: {
+      easy: ['人工智能正在改变生活。每天都有新的工具出现，让工作变得更轻松。'],
+      medium: ['人工智能是研究如何让机器模拟人类智能的科学。它已经走进了我们的日常生活：手机里的人脸识别、地图上的路线规划、音乐软件的个性推荐，背后都有算法的身影。学习打字时，手指应当自然放在键盘的主键位上，眼睛看着屏幕，不必低头寻找按键。'],
+      hard: ['人工智能（简称 AI）并不是一个新词。早在上世纪五十年代，研究者就提出了让机器思考的设想。经过几十年的积累，深度学习的出现让计算机在图像识别、语音合成和自然语言理解上取得了突破。今天，大模型可以写作、编程、绘画，也可以回答问题，但它仍然只是在概率上模仿人类的表达，并不真正理解文字背后的含义。因此，学会与工具协作，同时保持独立思考的判断力，或许比记住某个具体操作更重要。']
+    }
+  },
+  en: {
+    unit: 'WPM',
+    tiers: {
+      easy: [
+        'cat dog sun run top pen box hat key map net cup job win yes old new big red hot dry',
+        'the and you are not for but can all one out day get has him his how man new now old see two way who boy did its let put say she too use'
+      ],
+      medium: [
+        'Practice makes perfect. Keep your fingers on the home row and let your eyes follow the text, not the keyboard. Speed will come naturally once accuracy becomes a habit.',
+        'A good habit is built by small daily actions. Sit up straight, rest your wrists, and breathe slowly while you type. If you feel tense, slow down for a line and then return to your normal pace.'
+      ],
+      hard: ['Programming is the art of telling another human what one wants the computer to do. Clean code always looks like it was written by someone who cares about the next reader, and good names are worth more than clever tricks.']
+    }
+  },
+  code: {
+    unit: 'WPM',
+    tiers: {
+      easy: ['const sum = (a, b) => a + b;'],
+      medium: ['function add(a, b) {\n  const total = a + b;\n  return total;\n}\nconsole.log(add(1, 2));'],
+      hard: ['function quickSort(arr) {\n  if (arr.length <= 1) return arr;\n  const [pivot, ...rest] = arr;\n  const left = rest.filter((x) => x < pivot);\n  const right = rest.filter((x) => x >= pivot);\n  return [...quickSort(left), pivot, ...quickSort(right)];\n}']
+    }
+  }
+};
+
+/* ============ 2. 手指配色 & 键盘布局 ============ */
+const FINGERS = {
+  lp: { name: '左小指', color: '#f48fb1' },
+  lr: { name: '左无名指', color: '#ffb74d' },
+  lm: { name: '左中指', color: '#fff176' },
+  li: { name: '左食指', color: '#aed581' },
+  ri: { name: '右食指', color: '#4dd0e1' },
+  rm: { name: '右中指', color: '#64b5f6' },
+  rr: { name: '右无名指', color: '#ba68c8' },
+  rp: { name: '右小指', color: '#bcaaa4' },
+  th: { name: '拇指', color: '#cfd8dc' }
+};
+
+// [主字符, Shift 字符, 手指, 宽度权重, 可选 id]
+const KB_ROWS = [
+  [['`','~','lp',1],['1','!','lp',1],['2','@','lr',1],['3','#','lm',1],['4','$','li',1],['5','%','li',1],['6','^','ri',1],['7','&','ri',1],['8','*','rm',1],['9','(','rr',1],['0',')','rp',1],['-','_','rp',1],['=','+','rp',1],['Backspace','','rp',2]],
+  [['Tab','','lp',1.5],['q','Q','lp',1],['w','W','lr',1],['e','E','lm',1],['r','R','li',1],['t','T','li',1],['y','Y','ri',1],['u','U','ri',1],['i','I','rm',1],['o','O','rr',1],['p','P','rp',1],['[','{','rp',1],[']','}','rp',1],['\\','|','rp',1.5]],
+  [['Caps','','lp',1.8],['a','A','lp',1],['s','S','lr',1],['d','D','lm',1],['f','F','li',1],['g','G','li',1],['h','H','ri',1],['j','J','ri',1],['k','K','rm',1],['l','L','rr',1],[';',':','rp',1],["'",'"','rp',1],['Enter','','rp',2.2]],
+  [['Shift','','lp',2.4,'shift-l'],['z','Z','lp',1],['x','X','lr',1],['c','C','lm',1],['v','V','li',1],['b','B','li',1],['n','N','ri',1],['m','M','ri',1],[',','<','rm',1],['.','>','rr',1],['/','?','rp',1],['Shift','','rp',2.4,'shift-r']],
+  [['Space','','th',1]]
+];
+
+const keyEls = {};      // keyId -> element
+const charToKey = {};   // 字符 -> { el, shift }
+
+function rgba(hex, a){
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+
+function buildKeyboard(){
+  const kb = document.getElementById('keyboard');
+  KB_ROWS.forEach(function(row, ri){
+    const rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    row.forEach(function(k){
+      const main = k[0], shift = k[1], finger = k[2], w = k[3], cid = k[4];
+      const el = document.createElement('div');
+      el.className = 'key';
+      el.style.flexGrow = String(w || 1);
+      el.style.setProperty('--fc', FINGERS[finger].color);
+      el.style.setProperty('--fcs', rgba(FINGERS[finger].color, 0.16));
+      el.dataset.finger = finger;
+      const id = cid || main;
+      el.dataset.key = id;
+      el.textContent = (main === 'Space') ? '空格 Space' : main;
+      if (main === 'Backspace' || main === 'Enter' || main === 'Tab' || main === 'Caps' || main === 'Shift') el.classList.add('wide-label');
+
+      keyEls[id] = el;
+
+      if (main.length === 1){
+        charToKey[main] = { el: el, shift: false };
+        if (shift) charToKey[shift] = { el: el, shift: true };
+      } else if (main === 'Space'){
+        charToKey[' '] = { el: el, shift: false };
+      } else if (main === 'Enter'){
+        charToKey['\n'] = { el: el, shift: false };
+      } else if (main === 'Tab'){
+        charToKey['\t'] = { el: el, shift: false };
+      }
+      rowEl.appendChild(el);
+    });
+    kb.appendChild(rowEl);
+  });
+
+  const legend = document.getElementById('legend');
+  Object.keys(FINGERS).forEach(function(f){
+    const item = document.createElement('span');
+    item.className = 'item';
+    item.dataset.finger = f;
+    item.innerHTML = '<i style="background:' + FINGERS[f].color + '"></i>' + FINGERS[f].name;
+    legend.appendChild(item);
+  });
+}
+
+/* ============ 3. 本地数据 ============ */
+const STORE = 'typing_trainer_v1';
+let stats = loadStats();
+
+function loadStats(){
+  try{
+    const raw = localStorage.getItem(STORE);
+    if (raw){
+      const s = JSON.parse(raw);
+      if (s && Array.isArray(s.sessions)){
+        return {
+          sessions: s.sessions,
+          keyErrors: s.keyErrors || {},
+          charErrors: s.charErrors || {},
+          dark: s.dark !== false,
+          sound: s.sound !== false
+        };
+      }
+    }
+  }catch(e){}
+  return { sessions: [], keyErrors: {}, charErrors: {}, dark: true, sound: true };
+}
+function saveStats(){
+  try{ localStorage.setItem(STORE, JSON.stringify(stats)); }catch(e){}
+}
+
+/* ============ 4. DOM 引用 & 状态 ============ */
+const input = document.getElementById('input');
+const textBox = document.getElementById('text');
+const pauseMask = document.getElementById('pauseMask');
+const progressEl = document.getElementById('progress');
+const progressBar = document.getElementById('progressBar');
+const speedEl = document.getElementById('speed');
+const speedUnitEl = document.getElementById('speedUnit');
+const accEl = document.getElementById('acc');
+const timeEl = document.getElementById('time');
+const fingerTip = document.getElementById('fingerTip');
+const modalMask = document.getElementById('modalMask');
+
+const contentSel = document.getElementById('contentSel');
+const levelSel = document.getElementById('levelSel');
+const btnNew = document.getElementById('btnNew');
+const btnSound = document.getElementById('btnSound');
+const btnTheme = document.getElementById('btnTheme');
+
+let contentKey = contentSel.value;   // zh | en | code
+let levelKey = levelSel.value;      // easy | medium | hard
+
+let target = '';      // 目标文本（字符串）
+let tchars = [];      // 目标字符数组
+let chars = [];       // 每个字符对应的 span
+let finished = false;
+let started = false;
+let composing = false;
+let timerId = null;
+let elapsed = 0;          // 已累计毫秒
+let tickStart = null;     // 当前计时段起点（null = 未计时/已暂停）
+let totalTyped = 0;       // 累计敲击（含打错）
+let correctKeys = 0;      // 累计敲对
+let prevLen = 0;          // 上次输入长度
+let sessionCharErr = {};  // 本次会话字符错误
+let sessionKeyErr = {};   // 本次会话按键错误
+const lastPick = {};      // 避免连续重复同一篇
+
+/* ============ 5. 文案加载 ============ */
+function pickText(){
+  const arr = TEXTS[contentKey].tiers[levelKey];
+  const k = contentKey + '|' + levelKey;
+  let idx = Math.floor(Math.random() * arr.length);
+  if (arr.length > 1 && idx === lastPick[k]) idx = (idx + 1) % arr.length;
+  lastPick[k] = idx;
+  return arr[idx].trim();
+}
+
+function loadText(){
+  target = pickText();
+  tchars = Array.from(target);
+  chars = [];
+  textBox.innerHTML = '';
+  tchars.forEach(function(ch){
+    const s = document.createElement('span');
+    s.className = 'ch';
+    s.textContent = ch;
+    textBox.appendChild(s);
+    chars.push(s);
+  });
+  resetState();
+}
+
+function resetState(){
+  if (timerId){ clearInterval(timerId); timerId = null; }
+  input.value = '';
+  input.readOnly = false;
+  started = false; finished = false; composing = false;
+  elapsed = 0; tickStart = null;
+  totalTyped = 0; correctKeys = 0; prevLen = 0;
+  sessionCharErr = {}; sessionKeyErr = {};
+  pauseMask.classList.add('hidden');
+  speedUnitEl.textContent = TEXTS[contentKey].unit;
+  updateStats();
+  paint();
+  highlightNext();
+  input.focus();
+}
+
+/* ============ 6. 计时 ============ */
+function elapsedMs(){
+  return elapsed + (tickStart !== null ? (performance.now() - tickStart) : 0);
+}
+function startTimer(){
+  started = true;
+  tickStart = performance.now();
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(updateStats, 100);
+}
+function pauseTimer(){
+  if (!started || finished || tickStart === null) return;
+  elapsed += performance.now() - tickStart;
+  tickStart = null;
+  updateStats();          // 立即同步显示，冻结在暂停那一刻
+  pauseMask.classList.remove('hidden');
+}
+function resumeTimer(){
+  if (finished || !started) return;
+  if (tickStart === null){
+    tickStart = performance.now();
+    pauseMask.classList.add('hidden');
+    input.focus();
+  }
+}
+
+/* ============ 7. 输入处理 ============ */
+function flash(el){
+  if (el.animate){
+    el.animate([
+      { backgroundColor: 'rgba(255,90,95,.60)', transform: 'translateY(3px) scale(1.12)' },
+      { backgroundColor: 'rgba(255,90,95,.16)', transform: 'translateY(0) scale(1)' }
+    ], { duration: 320, easing: 'ease-out' });
+  }
+}
+
+let audioCtx = null;
+function beep(){
+  if (!stats.sound) return;
+  try{
+    if (!audioCtx){
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(220, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.16);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.17);
+  }catch(e){}
+}
+
+function paint(){
+  const vchars = Array.from(input.value);
+  for (let i = 0; i < chars.length; i++){
+    const el = chars[i];
+    const prev = el.className;
+    let cls = 'ch';
+    if (i < vchars.length){
+      cls = (vchars[i] === tchars[i]) ? 'ch correct' : 'ch wrong';
+    } else if (i === vchars.length){
+      cls = 'ch current';
+    }
+    if (prev !== cls){
+      el.className = cls;
+      if (cls === 'ch wrong' && prev !== 'ch wrong') flash(el);
+    }
+  }
+}
+
+function onInput(){
+  if (composing || finished) return;
+  let v = input.value;
+  if (v.length > target.length){ v = v.slice(0, target.length); input.value = v; }
+
+  if (!started && v.length > 0) startTimer();
+
+  const vchars = Array.from(v);
+  if (vchars.length > prevLen){
+    for (let i = prevLen; i < vchars.length; i++){
+      totalTyped++;
+      const t = tchars[i];
+      if (vchars[i] === t){
+        correctKeys++;
+      } else {
+        // 错误统计
+        if (t !== undefined){
+          sessionCharErr[t] = (sessionCharErr[t] || 0) + 1;
+          const m = charToKey[t];
+          if (m){
+            const id = m.el.dataset.key;
+            sessionKeyErr[id] = (sessionKeyErr[id] || 0) + 1;
+          }
+        }
+        beep();
+      }
+    }
+  }
+  prevLen = vchars.length;
+
+  paint();
+  highlightNext();
+  updateStats();
+
+  if (vchars.length >= tchars.length) finish();
+}
+
+/* ============ 8. 实时数据 ============ */
+function countCorrect(vchars){
+  let n = 0;
+  for (let i = 0; i < vchars.length; i++) if (vchars[i] === tchars[i]) n++;
+  return n;
+}
+
+function updateStats(){
+  const vchars = Array.from(input.value);
+  const pct = tchars.length ? (vchars.length / tchars.length) * 100 : 0;
+  progressEl.textContent = Math.min(100, Math.round(pct)) + '%';
+  progressBar.style.width = Math.min(100, pct) + '%';
+
+  const sec = elapsedMs() / 1000;
+  const minutes = sec / 60;
+  const correct = countCorrect(vchars);
+  let speed = 0;
+  if (minutes > 0.02){
+    speed = (contentKey === 'zh') ? (correct / minutes) : ((correct / 5) / minutes);
+  }
+  speedEl.textContent = String(Math.round(speed));
+  accEl.textContent = (totalTyped > 0 ? Math.round(correctKeys / totalTyped * 100) : 100) + '%';
+  timeEl.textContent = sec.toFixed(1);
+  speedUnitEl.textContent = TEXTS[contentKey].unit;
+}
+
+/* ============ 9. 虚拟键盘高亮 ============ */
+let litEls = [];
+let litLegend = null;
+
+function highlightNext(){
+  litEls.forEach(function(e){ e.classList.remove('next', 'shift-hint'); });
+  litEls = [];
+  if (litLegend){ litLegend.classList.remove('lit'); litLegend = null; }
+
+  const vchars = Array.from(input.value);
+  const c = tchars[vchars.length];
+  if (finished || c === undefined){ fingerTip.textContent = '下一步：—'; return; }
+
+  const m = charToKey[c];
+  if (!m){
+    fingerTip.textContent = '「' + c + '」请用输入法输入，手指保持主键位';
+    return;
+  }
+  m.el.classList.add('next');
+  litEls.push(m.el);
+  if (m.shift){
+    ['shift-l', 'shift-r'].forEach(function(id){
+      const s = keyEls[id];
+      if (s){ s.classList.add('shift-hint'); litEls.push(s); }
+    });
+  }
+  const fingerKey = m.el.dataset.finger;
+  const fname = FINGERS[fingerKey] ? FINGERS[fingerKey].name : '';
+  const show = c === ' ' ? '空格' : c === '\n' ? '回车 Enter' : c === '\t' ? 'Tab' : c;
+  fingerTip.textContent = '下一步：按「' + show + '」→ ' + fname;
+
+  const lg = document.querySelector('#legend [data-finger="' + fingerKey + '"]');
+  if (lg){ lg.classList.add('lit'); litLegend = lg; }
+}
+
+/* ============ 10. 结算 ============ */
+function finish(){
+  if (finished) return;
+  finished = true;
+  if (timerId){ clearInterval(timerId); timerId = null; }
+  if (tickStart !== null){ elapsed += performance.now() - tickStart; tickStart = null; }
+  pauseMask.classList.add('hidden');
+  input.readOnly = true;
+
+  const sec = Math.max(0.1, elapsedMs() / 1000);
+  const minutes = sec / 60;
+  const vchars = Array.from(input.value);
+  const correct = countCorrect(vchars);
+  const acc = totalTyped > 0 ? Math.round(correctKeys / totalTyped * 100) : 100;
+  const isZh = (contentKey === 'zh');
+  const speed = Math.round(isZh ? correct / minutes : (correct / 5) / minutes);
+  const score = Math.round(speed * acc / 10);
+
+  const session = {
+    t: Date.now(),
+    content: contentKey,
+    level: levelKey,
+    unit: TEXTS[contentKey].unit,
+    speed: speed,
+    acc: acc,
+    sec: Math.round(sec * 10) / 10,
+    chars: tchars.length,
+    score: score
+  };
+  stats.sessions.push(session);
+  if (stats.sessions.length > 300) stats.sessions = stats.sessions.slice(-300);
+  Object.keys(sessionKeyErr).forEach(function(k){ stats.keyErrors[k] = (stats.keyErrors[k] || 0) + sessionKeyErr[k]; });
+  Object.keys(sessionCharErr).forEach(function(k){ stats.charErrors[k] = (stats.charErrors[k] || 0) + sessionCharErr[k]; });
+  saveStats();
+
+  applyHeat();
+  renderErrorPanel();
+  drawChart();
+
+  showModal(session, vchars);
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function chipsHtml(map, limit){
+  const entries = Object.entries(map).sort(function(a, b){ return b[1] - a[1]; }).slice(0, limit || 8);
+  if (!entries.length) return '';
+  const max = entries[0][1];
+  let html = '<div class="chips">';
+  entries.forEach(function(pair){
+    const c = pair[0], n = pair[1];
+    const label = c === ' ' ? '空格' : c === '\n' ? '回车' :
+                  c === 'Space' ? '空格键' : c === 'Enter' ? '回车键' :
+                  c === 'Backspace' ? '退格键' : c === 'Tab' ? 'Tab键' : c;
+    html += '<span class="chip">' + escapeHtml(label) + '<b>' + n + '</b>' +
+            '<i style="width:' + Math.round(n / max * 100) + '%"></i></span>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function showModal(session, vchars){
+  document.getElementById('resultGrid').innerHTML =
+    '<div class="res"><span>用时</span><strong>' + session.sec + '<em>秒</em></strong></div>' +
+    '<div class="res"><span>速度</span><strong>' + session.speed + '<em>' + session.unit + '</em></strong></div>' +
+    '<div class="res"><span>准确率</span><strong>' + session.acc + '<em>%</em></strong></div>' +
+    '<div class="res"><span>得分</span><strong>' + session.score + '</strong></div>';
+
+  let html = '';
+  const enWords = [];
+  const seen = {};
+  for (let i = 0; i < tchars.length; i++){
+    if (vchars[i] !== tchars[i]){
+      // 找所在单词
+      let a = i, b = i;
+      while (a > 0 && /\S/.test(tchars[a - 1])) a--;
+      while (b < tchars.length - 1 && /\S/.test(tchars[b + 1])) b++;
+      const w = tchars.slice(a, b + 1).join('').replace(/[.,;:!?]+$/, '');
+      if (w && /[A-Za-z]/.test(w) && !seen[w]){ seen[w] = 1; enWords.push(w); }
+    }
+  }
+  if (enWords.length){
+    html += '<div class="sub">打错的单词</div><div class="chips">';
+    enWords.slice(0, 10).forEach(function(w){
+      html += '<span class="chip">' + escapeHtml(w) + '</span>';
+    });
+    html += '</div>';
+  }
+  const chHtml = chipsHtml(sessionCharErr, 8);
+  if (chHtml){
+    html += '<div class="sub">本次打错的字符</div>' + chHtml;
+  }
+  if (!html) html = '<p class="empty">本次没有打错，太棒了！👏</p>';
+
+  const keyH = chipsHtml(sessionKeyErr, 0);
+  if (keyH){
+    html += '<div class="sub">本次打错的键位</div>' + keyH;
+  }
+  document.getElementById('modalAnalysis').innerHTML = html;
+
+  document.getElementById('modalTitle').textContent = '🎉 练习完成 · ' +
+    ({ zh: '中文文章', en: '英文单词', code: '编程代码' }[contentKey]) + ' · ' +
+    ({ easy: '新手', medium: '进阶', hard: '专业' }[levelKey]);
+
+  modalMask.classList.add('show');
+  document.getElementById('btnAgain').focus();
+}
+
+/* ============ 11. 热力图 / 易错面板 / 曲线 ============ */
+function applyHeat(){
+  const counts = stats.keyErrors;
+  let max = 0;
+  Object.keys(counts).forEach(function(k){ if (counts[k] > max) max = counts[k]; });
+  Object.keys(keyEls).forEach(function(id){
+    const el = keyEls[id];
+    const n = counts[id] || 0;
+    if (n > 0 && max > 0){
+      const r = n / max;
+      el.style.boxShadow = 'inset 0 0 0 2px rgba(255,90,95,' + (0.25 + 0.7 * r).toFixed(2) + ')';
+      el.title = '累计错误 ' + n + ' 次';
+    } else {
+      el.style.boxShadow = '';
+      el.removeAttribute('title');
+    }
+  });
+}
+
+function renderErrorPanel(){
+  const box = document.getElementById('errorList');
+  const chHtml = chipsHtml(stats.charErrors, 10);
+  const keyHtml = chipsHtml(stats.keyErrors, 10);
+  if (!chHtml && !keyHtml){
+    box.innerHTML = '<p class="empty">还没有练习记录。完成一次练习后，这里会显示你的易错字符与按键热力图。</p>';
+    return;
+  }
+  let html = '';
+  if (chHtml){
+    html += '<div class="sub">易错字符（累计，键盘上红色边框越亮 = 越容易打错）</div>' + chHtml;
+  }
+  if (keyHtml){
+    html += '<div class="sub">按键错误热力排行</div>' + keyHtml;
+  }
+  box.innerHTML = html;
+}
+
+function drawChart(){
+  const svg = document.getElementById('chart');
+  const NS = 'http://www.w3.org/2000/svg';
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  const list = stats.sessions.slice(-20);
+  const meta = document.getElementById('historyMeta');
+
+  if (list.length < 2){
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', '150'); t.setAttribute('y', '58');
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('fill', '#8d9cb6'); t.setAttribute('font-size', '9');
+    t.textContent = '完成 2 次以上练习后显示进步曲线';
+    svg.appendChild(t);
+    meta.innerHTML = '<span>练习次数：<b>' + stats.sessions.length + '</b></span>';
+    return;
+  }
+
+  const vals = list.map(function(s){ return s.speed; });
+  const max = Math.max.apply(null, vals);
+  const min = Math.min.apply(null, vals);
+  const W = 300, H = 110, padX = 12, padTop = 14, padBottom = 16;
+  const span = (max - min) || 1;
+
+  // 背景参考线
+  [0, 0.5, 1].forEach(function(r){
+    const ln = document.createElementNS(NS, 'line');
+    const y = padTop + r * (H - padTop - padBottom);
+    ln.setAttribute('x1', padX); ln.setAttribute('x2', W - padX);
+    ln.setAttribute('y1', y); ln.setAttribute('y2', y);
+    ln.setAttribute('stroke', 'rgba(140,160,190,.18)');
+    ln.setAttribute('stroke-width', '0.6');
+    svg.appendChild(ln);
+  });
+
+  const pts = list.map(function(s, i){
+    const x = padX + (i * (W - padX * 2)) / (list.length - 1);
+    const y = padTop + (1 - (s.speed - min) / span) * (H - padTop - padBottom);
+    return [x, y];
+  });
+
+  const poly = document.createElementNS(NS, 'polyline');
+  poly.setAttribute('points', pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '));
+  poly.setAttribute('fill', 'none');
+  poly.setAttribute('stroke', '#4dd0e1');
+  poly.setAttribute('stroke-width', '1.6');
+  poly.setAttribute('stroke-linejoin', 'round');
+  poly.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(poly);
+
+  pts.forEach(function(p){
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', p[0].toFixed(1));
+    c.setAttribute('cy', p[1].toFixed(1));
+    c.setAttribute('r', '2');
+    c.setAttribute('fill', '#4dd0e1');
+    svg.appendChild(c);
+  });
+
+  const best = Math.max.apply(null, stats.sessions.map(function(s){ return s.speed; }));
+  meta.innerHTML = '<span>练习次数：<b>' + stats.sessions.length + '</b></span>' +
+                   '<span>最佳速度：<b>' + Math.round(best) + '</b> ' + TEXTS[contentKey].unit + '</span>' +
+                   '<span>最近一次：<b>' + list[list.length - 1].speed + '</b></span>';
+}
+
+/* ============ 12. 主题 / 音效按钮 ============ */
+function applyTheme(){
+  document.body.classList.toggle('light', !stats.dark);
+  btnTheme.textContent = stats.dark ? '🌙 深色' : '☀️ 浅色';
+}
+function applySoundBtn(){
+  btnSound.textContent = stats.sound ? '🔊 音效：开' : '🔇 音效：关';
+}
+
+/* ============ 13. 事件绑定 ============ */
+input.addEventListener('compositionstart', function(){ composing = true; });
+input.addEventListener('compositionend', function(){ composing = false; onInput(); });
+input.addEventListener('input', function(){ if (composing) return; onInput(); });
+input.addEventListener('paste', function(e){ e.preventDefault(); });
+input.addEventListener('drop', function(e){ e.preventDefault(); });
+
+document.getElementById('typingArea').addEventListener('click', function(){
+  if (tickStart === null && started && !finished){ resumeTimer(); return; }
+  input.focus();
+});
+pauseMask.addEventListener('click', function(e){ e.stopPropagation(); resumeTimer(); });
+
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){
+    pauseTimer();
+  } else if (started && !finished && tickStart === null){
+    pauseMask.classList.remove('hidden'); // 回来后保持暂停，用户点击继续
+  }
+});
+window.addEventListener('blur', function(){ pauseTimer(); });
+
+contentSel.addEventListener('change', function(){
+  contentKey = contentSel.value;
+  modalMask.classList.remove('show');
+  loadText();
+});
+levelSel.addEventListener('change', function(){
+  levelKey = levelSel.value;
+  modalMask.classList.remove('show');
+  loadText();
+});
+btnNew.addEventListener('click', function(){ modalMask.classList.remove('show'); loadText(); });
+document.getElementById('btnNew2').addEventListener('click', function(){ modalMask.classList.remove('show'); loadText(); });
+document.getElementById('btnAgain').addEventListener('click', function(){ modalMask.classList.remove('show'); resetState(); });
+document.getElementById('btnClose').addEventListener('click', function(){ modalMask.classList.remove('show'); });
+
+btnSound.addEventListener('click', function(){ stats.sound = !stats.sound; saveStats(); applySoundBtn(); });
+btnTheme.addEventListener('click', function(){ stats.dark = !stats.dark; saveStats(); applyTheme(); });
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') modalMask.classList.remove('show');
+});
+
+/* ============ 14. 启动 ============ */
+buildKeyboard();
+applyTheme();
+applySoundBtn();
+applyHeat();
+renderErrorPanel();
+drawChart();
+loadText();
+
+})();
+</script>
+
+<!-- ================= 零基础课堂（教学模块） ================= -->
+<script>
+/* =========================================================
+   零基础打字课堂 · 课程数据
+   说明：内容为打字教学方法整理，五笔部分以「86 版」为准，
+        各家教材口诀个别字句略有出入，不影响按键位置。
+   ========================================================= */
+const STAGES = [];
+
+/* ---------------- 第 0 阶：亲子启蒙（幼儿园） ---------------- */
+STAGES.push({
+  id: 's0',
+  name: '第 0 阶 · 亲子启蒙',
+  age: '4–6 岁（幼儿园）· 家长陪练',
+  lessons: [
+    {
+      id: 'l0-1',
+      title: '认识键盘：字母的小房子',
+      mins: '5 分钟',
+      intro: `
+        <p>键盘就像一栋小房子，分成几个房间：<b>主键盘区</b>（最大的那块，字母都住这里）、<b>功能键区</b>（最上面一排 F1~F12）、<b>编辑键区</b>（中间那一小堆）、<b>数字小键盘区</b>（右边）。</p>
+        <p>今天只认识主键盘区：26 个字母键排成<b>三排</b>——</p>
+        <div class="box">第一排：q w e r t y u i o p<br>第二排：a s d f g h j k l<br>第三排：z x c v b n m<br>最下面一根长长的：空格键</div>
+        <p>键帽上印的是<b>大写字母</b>，但我们敲出来的是小写字母哦。</p>`,
+      points: ['键盘有主键盘区、功能键区、编辑键区、数字小键盘区四块', '三排字母按顺序念一遍：qwerty / asdf / zxcv', '找到中间那根最长的空格键'],
+      drills: [{ label: '家长念，宝宝找：依次按下 a、s、d、f，再来一遍', text: 'asdfasdf' }]
+    },
+    {
+      id: 'l0-2',
+      title: '坐好、手放好（坐姿与手型）',
+      mins: '5 分钟',
+      intro: `
+        <p>打字的第一个本领不是快，而是<b>坐得端正</b>。记住八字口诀：</p>
+        <div class="box"><b>头正、身直、臂开、足安</b><br>头摆正不掉头，腰背挺直不趴桌，两臂自然分开不夹紧，两脚平放踩实地面。</div>
+        <ul>
+          <li>眼睛离屏幕约 <b>一尺半（40–50 厘米）</b>，胸口离桌子约一拳。</li>
+          <li>手腕轻轻抬起，<b>不要压在桌面上</b>，不然手会累。</li>
+          <li>手指弯成小弧形，像轻轻握着一只小鸟——用<b>指尖</b>敲，不是用手掌拍。</li>
+        </ul>`,
+      points: ['头正 · 身直 · 臂开 · 足安', '眼睛离屏幕一尺半，胸口离桌一拳', '手腕悬空、手指弯弯、指尖落键'],
+      drills: [{ label: '坐正、手放好，轻轻敲出三个 f 和三个 j', text: 'fffjjj' }]
+    },
+    {
+      id: 'l0-3',
+      title: '找到「家」：基准键 asdf jkl;',
+      mins: '6 分钟',
+      intro: `
+        <p>打字时手指要有一个「家」，叫做<b>基准键（主键位）</b>：</p>
+        <div class="box">左手：a &nbsp; s &nbsp; d &nbsp; f<br>右手：j &nbsp; k &nbsp; l &nbsp; ;<br>两个大拇指：空格键</div>
+        <p>摸摸看，<b>F</b> 和 <b>J</b> 上面有一小条凸起——那是给食指认路用的「小盲文」。手指不用低头看，摸到凸起就说明放对了。</p>
+        <p>每次敲完别的键，<b>手指都要马上回到自己的家</b>。</p>`,
+      points: ['左手 asdf，右手 jkl;，拇指管空格', 'F、J 上有小凸起，食指摸到就是放对了', '敲完键立刻回位'],
+      drills: [
+        { label: '左手四个基准键：f f f f', text: 'ffff' },
+        { label: '右手四个基准键：j j k k', text: 'jjkk' }
+      ]
+    },
+    {
+      id: 'l0-4',
+      title: '十根手指，各有地盘',
+      mins: '8 分钟',
+      intro: `
+        <p>看下面的彩色键盘：<b>每一种颜色代表一根手指的地盘</b>，手指只能在自己那几列里上下移动，不许「越界」抢别人的键。</p>
+        <ul>
+          <li>左小指管 q a z 和左边的键；左无名指管 w s x；左中指管 e d c；左食指管 r t f g v b。</li>
+          <li>右食指管 y u h j n m；右中指管 i k 和逗号；右无名指管 o l 和句号；右小指管 p、回车、退格。</li>
+          <li>两个大拇指：只管空格键。</li>
+        </ul>
+        <p>敲下面这一行时，注意每根手指只干自己的活儿。</p>`,
+      points: ['一个手指管一列，不越界', '食指最灵活，负责两列；小指最弱，负责边缘键', '拇指只按空格'],
+      drills: [{ label: '按手指分工，依次敲：a s d f j k l', text: 'asdfjkl' }]
+    },
+    {
+      id: 'l0-5',
+      title: '第一次敲字母：fj 在哪里',
+      mins: '8 分钟',
+      intro: `
+        <p>左手食指放在 <b>f</b>，右手食指放在 <b>j</b>，这就是「家」的位置。眼睛看屏幕，<b>不低头找键</b>，靠手指记忆。</p>
+        <div class="box">口诀：<b>食指找凸起，眼睛看屏幕，敲完回家去。</b></div>
+        <p>下面这行很简单：<b>f j f j</b> 交替，敲完让手指停住别动。</p>`,
+      points: ['f 用左食指，j 用右食指', '眼睛看屏幕，不低头', '敲完停在家（基准键）上'],
+      drills: [{ label: '左右食指交替：f j f j', text: 'fjfjfj' }]
+    },
+    {
+      id: 'l0-6',
+      title: '空格和回车：两个最常用的键',
+      mins: '6 分钟',
+      intro: `
+        <p><b>空格键</b>：用大拇指轻轻一按，它「最长」，也最忙——打完一个字选词上屏，用的就是空格。</p>
+        <p><b>回车键（Enter）</b>：在键盘右边，用<b>右小指</b>按，表示换行、确定。</p>
+        <div class="box">小任务：敲 a，空格，再敲 s，空格。</div>`,
+      points: ['空格 = 大拇指，用来选词和分隔', '回车 = 右小指，用来换行', '按空格时其他手指不要散开，仍要贴在基准键上'],
+      drills: [{ label: '字母 + 空格：a 空格 s 空格', text: 'a s ' }]
+    }
+  ]
+});
+
+/* ---------------- 第 1 阶：26 键拼音（小学） ---------------- */
+STAGES.push({
+  id: 's1',
+  name: '第 1 阶 · 26 键拼音',
+  age: '小学 1–3 年级 · 每关 10 分钟',
+  lessons: [
+    {
+      id: 'l1-1',
+      title: '拼音输入法是怎么工作的',
+      mins: '8 分钟',
+      intro: `
+        <p><b>全拼</b>输入法的原理只有三步：<b>①敲拼音字母 → ②候选框里选字 → ③上屏</b>。</p>
+        <div class="box">例子：想打「你好」→ 敲 <span class="kbd-line">nihao</span> → 候选框出现「你好」→ 按<b>空格</b>选第一个，完成。</div>
+        <ul>
+          <li>拼音是「小声母、大韵母」，把每个字母都敲出来，这就是<b>全拼</b>。</li>
+          <li>候选框里如果第一个不是你要的，按<b>数字键 1–9</b>选对应位置，或按 <b>＋ －</b> / PageUp、PageDown 翻页。</li>
+        </ul>
+        <p style="color:var(--muted);font-size:12.5px">练习前请先把输入法切到<b>英文状态</b>（Windows 按 Shift，Mac 按 Caps Lock 或点左上角图标），这样敲出来的才是字母。</p>`,
+      points: ['全拼 = 把拼音的每个字母都敲出来', '空格 = 选第一个候选，数字键 = 选第 N 个', '翻页：＋ － 或 PageUp / PageDown'],
+      drills: [{ label: '把「你好」的拼音字母敲出来', text: 'nihao' }]
+    },
+    {
+      id: 'l1-2',
+      title: '拆开来打：一个音节一个音节',
+      mins: '8 分钟',
+      intro: `
+        <p>长句子不好打，是因为一口气敲太多。诀窍是<b>按词打，不要按字打</b>。</p>
+        <div class="box">想打「我要学打字」→ <span class="kbd-line">wo</span> 空格 <span class="kbd-line">yao</span> 空格 <span class="kbd-line">xue</span> 空格 <span class="kbd-line">dazi</span> 空格</div>
+        <p>「dazi」一次把两个字都提示出来，比一个个打更快、更准。</p>`,
+      points: ['按词打：一次敲 2–4 个字', '常用词库会让长词自动排到第一个候选', '打错了就按 Backspace 删一个字母'],
+      drills: [{ label: '敲出「我要学打字」的拼音', text: 'woyaoxuedazi' }]
+    },
+    {
+      id: 'l1-3',
+      title: '打错了怎么办：退格与重来',
+      mins: '6 分钟',
+      intro: `
+        <ul>
+          <li><b>Backspace（退格）</b>：删掉刚敲的一个字母／一个字。它在主键盘区右上角，用<b>右小指</b>按。</li>
+          <li>候选框已经上屏的字打错了，按 Backspace 删掉再打。</li>
+          <li>不要用鼠标去点候选框——那样手就离开「家」了。</li>
+        </ul>
+        <div class="box">小练习：敲错一个字母，用退格删掉，重新敲对。</div>`,
+      points: ['Backspace = 右小指，删一个单位', '整句打错用 Backspace 删到错的位置', '尽量不用鼠标点候选'],
+      drills: [{ label: '练习：xuexi（学习）', text: 'xuexi' }]
+    },
+    {
+      id: 'l1-4',
+      title: '中文标点符号',
+      mins: '6 分钟',
+      intro: `
+        <p>在中文输入状态下，敲键盘上的标点键会自动变成中文标点：</p>
+        <table class="wbt">
+          <tr><th>要打的符号</th><th>敲哪个键</th></tr>
+          <tr><td>，</td><td><span class="kbd-line">,</span>（逗号）</td></tr>
+          <tr><td>。</td><td><span class="kbd-line">.</span>（句号）</td></tr>
+          <tr><td>？ ！</td><td><span class="kbd-line">?</span> <span class="kbd-line">!</span>（按住 Shift 再按）</td></tr>
+          <tr><td>、 ； ：</td><td><span class="kbd-line">\</span> <span class="kbd-line">;</span> <span class="kbd-line">:</span></td></tr>
+          <tr><td>《 》 “ ”</td><td>按住 Shift 敲 <span class="kbd-line">&lt;</span> <span class="kbd-line">&gt;</span> <span class="kbd-line">'</span> <span class="kbd-line">"</span> 对应键</td></tr>
+        </table>
+        <p>不同输入法的键位略有差别，可以在输入法的「属性设置」里查看。</p>`,
+      points: ['中文状态下 , . 会变成 ，。 ', '？和！要按住 Shift', '符号键大多在小指区，正好练小指'],
+      drills: [{ label: '把拼音和标点一起敲：ni hao, shi jie.', text: 'ni hao, shi jie.' }]
+    },
+    {
+      id: 'l1-5',
+      title: '26 键指法综合练习',
+      mins: '10 分钟',
+      intro: `
+        <p>把学过的都连起来：finger 分工 + 基准键回位 + 一句一句敲。</p>
+        <div class="box">练习要点：<b>不要看键盘</b>，最多用余光扫一眼；每敲完一个键，手指回 home 位。</div>`,
+      points: ['全程不看键盘', '手腕不压桌，手臂放轻松', '先准确，再求快'],
+      drills: [
+        { label: '第一排字母', text: 'qwertyuiop' },
+        { label: '第二排字母', text: 'asdfghjkl' },
+        { label: '第三排字母', text: 'zxcvbnm' },
+        { label: '综合短句', text: 'wo ai xue dazi' }
+      ]
+    }
+  ]
+});
+
+/* ---------------- 第 2 阶：9 键拼音（手机九宫格） ---------------- */
+STAGES.push({
+  id: 's2',
+  name: '第 2 阶 · 9 键拼音',
+  age: '小学 3–5 年级 / 想练手机打字',
+  lessons: [
+    {
+      id: 'l2-1',
+      title: '九宫格：一个键当三四个字母',
+      mins: '8 分钟',
+      intro: `
+        <p>手机上的<b>九键（九宫格）</b>把 26 个字母挤到了 8 个数字键上，每个键代表一组字母：</p>
+        <table class="wbt">
+          <tr><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+          <tr><td><b>abc</b></td><td><b>def</b></td><td><b>ghi</b></td><td><b>jkl</b></td><td><b>mno</b></td><td><b>pqrs</b></td><td><b>tuv</b></td><td><b>wxyz</b></td></tr>
+        </table>
+        <p>0 是空格，# 用来切换或换行，1 一般是符号。因为一个键有好几个字母，所以九键要靠<b>候选词</b>来「猜」你要哪个字，候选栏会一直排在屏幕最上方。</p>
+        <div class="box">记住一句话：<b>26 键是「打字母」，9 键是「打数字 + 选候选」。</b></div>`,
+      points: ['2abc 3def 4ghi 5jkl 6mno 7pqrs 8tuv 9wxyz', '0 = 空格，1 = 符号，# = 换行/切换', '一个键多个字母，所以必须靠候选栏选字'],
+      drills: [{ label: '把「2 到 9」按顺序点一遍（用键盘数字行或点屏幕九宫格）', text: '23456789', board: 't9' }]
+    },
+    {
+      id: 'l2-2',
+      title: '打一个字需要按哪几个键',
+      mins: '10 分钟',
+      intro: `
+        <p>方法是：<b>把拼音的每个字母换成它所在的数字键</b>。</p>
+        <div class="box">「好」= <b>hao</b> → h 在 4，a 在 2，o 在 6 → 按 <b>4-2-6</b>，候选栏出现「好」，点或按空格选它。</div>
+        <p>下面这张表是最高频的字，练熟以后手机打字飞快：</p>
+        <table class="wbt">
+          <tr><th>字</th><th>拼音</th><th>按键</th><th>字</th><th>拼音</th><th>按键</th></tr>
+          <tr><td>你</td><td>ni</td><td>6-4</td><td>我</td><td>wo</td><td>9-6</td></tr>
+          <tr><td>是</td><td>shi</td><td>7-4-4</td><td>的</td><td>de</td><td>3-3</td></tr>
+          <tr><td>好</td><td>hao</td><td>4-2-6</td><td>在</td><td>zai</td><td>9-2-4</td></tr>
+          <tr><td>了</td><td>le</td><td>5-3</td><td>不</td><td>bu</td><td>2-8</td></tr>
+          <tr><td>这</td><td>zhe</td><td>9-4-3</td><td>吗</td><td>ma</td><td>6-2</td></tr>
+        </table>`,
+      points: ['拼音字母 → 对应数字键 → 选候选', '字越长按键越多，所以先练最常见的字', '候选不对就按 ＜ ＞ 或左右滑动翻页'],
+      drills: [
+        { label: '「好」hao → 按 4-2-6', text: '426', board: 't9' },
+        { label: '「你」ni → 按 6-4', text: '64', board: 't9' },
+        { label: '「是」shi → 按 7-4-4', text: '744', board: 't9' }
+      ]
+    },
+    {
+      id: 'l2-3',
+      title: '9 键的省力小技巧',
+      mins: '6 分钟',
+      intro: `
+        <ul>
+          <li><b>连打整词</b>：「你好」= nihao → 6-4-4-2-6，一次选出两个字，比一个个打省一半次数。</li>
+          <li><b>记住首字母</b>：输入法有「简拼」，打 <b>nh</b>（6-4）也可能直接出「你好」。</li>
+          <li><b>长按数字键</b>：手机九宫格长按数字常常能直接选字母（部分机型支持）。</li>
+          <li><b>单手打字</b>：9 键适合一只手，26 键适合两只手；写作业用电脑 26 键，发消息用手机 9 键。</li>
+        </ul>`,
+      points: ['整词连打最省力', '简拼：只打声母也能出词（nh → 你好）', '9 键适合单手 / 手机，26 键适合双手 / 电脑'],
+      drills: [{ label: '连打「你好」nihao → 6-4-4-2-6', text: '64426', board: 't9' }]
+    },
+    {
+      id: 'l2-4',
+      title: '9 键综合练习',
+      mins: '10 分钟',
+      intro: `<p>把数字键和对应字母一起记：<b>2abc 3def 4ghi 5jkl 6mno 7pqrs 8tuv 9wxyz</b>。</p>`,
+      points: ['闭着眼也能说出每个字母在哪个数字上', '练习时尽量一次选准候选'],
+      drills: [
+        { label: '「我」wo → 9-6', text: '96', board: 't9' },
+        { label: '「在」zai → 9-2-4', text: '924', board: 't9' },
+        { label: '「的吗」de ma → 3-3-6-2', text: '3362', board: 't9' },
+        { label: '「中国」zhong guo → 9-4-6-6-4-4-8-6', text: '94664486', board: 't9' }
+      ]
+    }
+  ]
+});
+
+/* ---------------- 第 3 阶：偏旁部首 / 字根 ---------------- */
+STAGES.push({
+  id: 's3',
+  name: '第 3 阶 · 偏旁部首',
+  age: '小学 3–4 年级 · 拆字基础',
+  lessons: [
+    {
+      id: 'l3-1',
+      title: '汉字是「拼」出来的：四种结构',
+      mins: '6 分钟',
+      intro: `
+        <p>汉字不是一笔一笔乱画的，它像积木，由<b>部件（偏旁部首）</b>拼成。常见的四种结构：</p>
+        <table class="wbt">
+          <tr><th>结构</th><th>例子</th><th>特点</th></tr>
+          <tr><td>左右结构</td><td>好 = 女 + 子，明 = 日 + 月</td><td>左窄右宽最常见</td></tr>
+          <tr><td>上下结构</td><td>字 = 宀 + 子，思 = 田 + 心</td><td>上盖下托</td></tr>
+          <tr><td>包围结构</td><td>国 = 囗 + 玉，过 = 辶 + 寸</td><td>外面包住里面</td></tr>
+          <tr><td>独体字</td><td>日、月、木、山、水</td><td>不能拆，本身就是字根</td></tr>
+        </table>
+        <p>学会<b>拆</b>，是学五笔的第一步，也是记字、查字典的基本功。</p>`,
+      points: ['先看结构：左右 / 上下 / 包围 / 独体', '左右结构的字，偏旁一般在左边', '独体字本身就是「字根」，拆不动'],
+      drills: [{ label: '把「好」的两个部件念出来，并敲出拼音：nv zi', text: 'nvzi' }]
+    },
+    {
+      id: 'l3-2',
+      title: '高频部首认读（读名字！）',
+      mins: '12 分钟',
+      intro: `
+        <p>部首都有<b>固定的名字</b>，读名字比读字本身更有用——因为输入法、老师、字典都用它。下表是 16 个最常用的：</p>
+        <table class="wbt">
+          <tr><th>部首</th><th>读作</th><th>例字</th><th>部首</th><th>读作</th><th>例字</th></tr>
+          <tr><td><b>亻</b></td><td>单人旁</td><td>你、他</td><td><b>氵</b></td><td>三点水</td><td>江、河</td></tr>
+          <tr><td><b>扌</b></td><td>提手旁</td><td>打、拉</td><td><b>讠</b></td><td>言字旁</td><td>说、请</td></tr>
+          <tr><td><b>口</b></td><td>口字旁</td><td>吃、叫</td><td><b>木</b></td><td>木字旁</td><td>树、校</td></tr>
+          <tr><td><b>忄</b></td><td>竖心旁</td><td>忙、快</td><td><b>宀</b></td><td>宝盖头</td><td>家、安</td></tr>
+          <tr><td><b>女</b></td><td>女字旁</td><td>姐、妈</td><td><b>纟</b></td><td>绞丝旁</td><td>红、绿</td></tr>
+          <tr><td><b>艹</b></td><td>草字头</td><td>花、草</td><td><b>辶</b></td><td>走之底</td><td>过、远</td></tr>
+          <tr><td><b>阝</b></td><td>双耳刀</td><td>队、都</td><td><b>攵</b></td><td>反文旁</td><td>收、放</td></tr>
+          <tr><td><b>灬</b></td><td>四点底</td><td>热、然</td><td><b>广</b></td><td>广字头</td><td>店、座</td></tr>
+        </table>
+        <p>用部首记字特别快：<b>扌</b>跟手有关，<b>氵</b>跟水有关，<b>讠</b>跟说话有关。</p>`,
+      points: ['先读名字，再看形状：亻=单人旁，氵=三点水', '部首提示了字的意思（提手旁 = 用手做的动作）', '左右结构的字，部首多在左边（右耳刀在右边，如 都）'],
+      drills: [
+        { label: '把四个部首的读音敲出来：单人旁 ren、三点水 shui', text: 'ren shui' },
+        { label: '再敲：提手旁 ti shou、绞丝旁 jiao si', text: 'tishou jiaosi' }
+      ]
+    },
+    {
+      id: 'l3-3',
+      title: '部首怎么打出来',
+      mins: '8 分钟',
+      intro: `
+        <p>打「河」这种带部首的字，<b>不用单独打部首</b>，直接打整个字的拼音 <span class="kbd-line">he</span> 就行。</p>
+        <p>如果你真的想打出「氵」这个形状本身：</p>
+        <ul>
+          <li>打它的名字或本字：<span class="kbd-line">shui</span> → 在候选里翻页找「氵」（不同输入法位置不同）。</li>
+          <li>用输入法的<b>拆字／笔画模式</b>：例如搜狗输入法按 <b>u</b> 后再按笔画（横竖撇捺折）或部件，可以打出不认识的生僻字。</li>
+          <li>五笔输入法则更直接：<b>部首 = 字根</b>，一个键就能打出（见下一关）。</li>
+        </ul>`,
+      points: ['正常打字：打整字的拼音，不用管偏旁', '想单独出部首：用输入法的拆字 / 笔画模式（如 u 模式）', '五笔里部首就是字根，一键搞定'],
+      drills: [{ label: '把「江河」的拼音敲出来', text: 'jianghe' }]
+    },
+    {
+      id: 'l3-4',
+      title: '部首 ↔ 五笔字根键位（提前剧透）',
+      mins: '12 分钟',
+      intro: `
+        <p>五笔的「字根」很多就是部首。先认脸，下一阶再学规则：</p>
+        <table class="wbt">
+          <tr><th>部首</th><th>键</th><th>部首</th><th>键</th><th>部首</th><th>键</th></tr>
+          <tr><td>亻 人</td><td><b>W</b></td><td>氵 水</td><td><b>I</b></td><td>扌 手</td><td><b>R</b></td></tr>
+          <tr><td>艹</td><td><b>A</b></td><td>口</td><td><b>K</b></td><td>木</td><td><b>S</b></td></tr>
+          <tr><td>女</td><td><b>V</b></td><td>讠 言</td><td><b>Y</b></td><td>忄 心</td><td><b>N</b></td></tr>
+          <tr><td>宀 辶 之</td><td><b>P</b></td><td>纟</td><td><b>X</b></td><td>攵 竹 禾</td><td><b>T</b></td></tr>
+          <tr><td>灬 火 米</td><td><b>O</b></td><td>广 方 文</td><td><b>Y</b></td><td>日</td><td><b>J</b></td></tr>
+          <tr><td>月</td><td><b>E</b></td><td>土 雨</td><td><b>F</b></td><td>王</td><td><b>G</b></td></tr>
+          <tr><td>大 石</td><td><b>D</b></td><td>山 贝</td><td><b>M</b></td><td>田 车 力</td><td><b>L</b></td></tr>
+          <tr><td>金 钅</td><td><b>Q</b></td><td>虫</td><td><b>J</b></td><td>子 耳</td><td><b>B</b></td></tr>
+        </table>
+        <p>记法是<b>「部首的意思 → 它的五笔键」</b>：水在 I，手在 R，口在 K，木在 S。</p>`,
+      points: ['部首就是字根的一部分，认形 → 记键', '氵、水 → I；亻、人 → W；扌、手 → R', '先记常用 15 个，其余在五笔阶慢慢补'],
+      drills: [
+        { label: '按顺序打出这三个部首的键：亻( w ) 氵( i ) 扌( r )', text: 'wir' },
+        { label: '再来：口( k ) 木( s ) 女( v )', text: 'ksv' }
+      ]
+    }
+  ]
+});
+
+/* ---------------- 第 4 阶：五笔字型（86 版） ---------------- */
+const WB_ZONE = [
+  { zone: '第 1 区 · 横（一）', keys: [['G','11','王旁青头戋五一'],['F','12','土士二干十寸雨'],['D','13','大犬三羊古石厂'],['S','14','木丁西'],['A','15','工戈草头右框七']] },
+  { zone: '第 2 区 · 竖（丨）', keys: [['H','21','目具上止卜虎皮'],['J','22','日早两竖与虫依'],['K','23','口与川，字根稀'],['L','24','田甲方框四车力'],['M','25','山由贝，下框几']] },
+  { zone: '第 3 区 · 撇（丿）', keys: [['T','31','禾竹一撇双人立，反文条头共三一'],['R','32','白手看头三二斤'],['E','33','月彡乃用家衣底'],['W','34','人和八，三四里'],['Q','35','金勺缺点无尾鱼，犬旁留儿一点夕，氏无七']] },
+  { zone: '第 4 区 · 捺（丶）', keys: [['Y','41','言文方广在四一，高头一捺谁人去'],['U','42','立辛两点六门疒'],['I','43','水旁兴头小倒立'],['O','44','火业头，四点米'],['P','45','之宝盖，摘礻衤']] },
+  { zone: '第 5 区 · 折（乙）', keys: [['N','51','已半巳满不出己，左框折尸心和羽'],['B','52','子耳了也框向上'],['V','53','女刀九臼山朝西'],['C','54','又巴马，丢矢矣'],['X','55','慈母无心弓和匕，幼无力']] }
+];
+const WB_KEYNAMES = {
+  G:'王', F:'土', D:'大', S:'木', A:'工',
+  H:'目', J:'日', K:'口', L:'田', M:'山',
+  T:'禾', R:'白', E:'月', W:'人', Q:'金',
+  Y:'言', U:'立', I:'水', O:'火', P:'之',
+  N:'已', B:'子', V:'女', C:'又', X:'纟'
+};
+
+STAGES.push({
+  id: 's4',
+  name: '第 4 阶 · 五笔字型（86 版）',
+  age: '小学高年级以上 / 成人 · 每关 15 分钟',
+  lessons: [
+    {
+      id: 'l4-1',
+      title: '五笔的原理：汉字 = 字根 = 25 个键',
+      mins: '10 分钟',
+      intro: `
+        <p>五笔不看读音，只看<b>字形</b>。它把汉字拆成 <b>130 多个「字根」</b>，再把字根按起笔的形状分到 <b>25 个字母键</b>上（Z 键不用，留给生字查询）。</p>
+        <p>怎么分？先分 5 个<b>区</b>（按第一笔的形状）：</p>
+        <div class="box">1 区 = 横（一）&nbsp;·&nbsp;2 区 = 竖（丨）&nbsp;·&nbsp;3 区 = 撇（丿）&nbsp;·&nbsp;4 区 = 捺（丶）&nbsp;·&nbsp;5 区 = 折（乙）</div>
+        <p>每个区再分 5 个<b>位</b>（按第二笔或笔画数），所以得到「区号 + 位号」＝<b>区位码</b>，例如 <b>11 = G</b>，<b>34 = W</b>。</p>
+        <p>键盘上 25 个键自己排成了 5 个区（左手 5 键、右手 5 键…），背下来顺序是：</p>
+        <div class="box"><b>横：G F D S A&nbsp;&nbsp;|&nbsp;&nbsp;竖：H J K L M&nbsp;&nbsp;|&nbsp;&nbsp;撇：T R E W Q<br>捺：Y U I O P&nbsp;&nbsp;|&nbsp;&nbsp;折：N B V C X</b></div>`,
+      points: ['五笔 = 打字形，不用拼音', '5 区（横竖撇捺折）× 5 位 = 25 键', '区位码 11=G、12=F…… 记住键盘顺序才能查字根'],
+      drills: [{ label: '按顺序打出「横区」的五个键：G F D S A', text: 'gfdsa' }]
+    },
+    {
+      id: 'l4-2',
+      title: '字根口诀（助记词）总表',
+      mins: '20 分钟',
+      intro: `
+        <p>每个键上都住着几个字根，古人给它们编了<b>口诀（助记词）</b>。背口诀是学五笔最重要的一步，先背前两句，再慢慢补全。</p>
+        <table class="wbt">
+          <tr><th>区</th><th>键 / 位</th><th>口诀（86 版，各教材个别字句略有差异）</th></tr>
+          ${WB_ZONE.map(z => z.keys.map((k, i) =>
+            `<tr><td>${i === 0 ? z.zone.replace(/（.*?）/, '') : ''}</td><td><b>${k[0]}</b> <span style="font-size:11px;color:var(--muted)">${k[1]}</span></td><td style="text-align:left">${k[2]}</td></tr>`
+          ).join('')).join('')}
+        </table>
+        <div class="box">背法：<b>先按区背，一区一句</b>；一区（横）从 G 到 A 念 5 遍，再念二区……全部念顺了，再练「看字根说键」。</div>`,
+      points: ['口诀顺序 = 键的顺序：G F D S A / H J K L M / T R E W Q / Y U I O P / N B V C X', '一区一区背，不要贪多', '背完马上对照键盘，指一次键、念一次口诀'],
+      drills: [
+        { label: '背完一区，敲：G F D S A', text: 'gfdsa' },
+        { label: '背完二区，敲：H J K L M', text: 'hjklm' }
+      ]
+    },
+    {
+      id: 'l4-3',
+      title: '键名字：连按四下',
+      mins: '10 分钟',
+      intro: `
+        <p>每个键上有 25 个代表字根叫<b>键名字</b>，打法是<b>连按 4 次同一个键</b>：</p>
+        <table class="wbt">
+          ${[['G','王'],['F','土'],['D','大'],['S','木'],['A','工'],['H','目'],['J','日'],['K','口'],['L','田'],['M','山']]
+            .map(k => `<td><b>${k[0]}=${k[1]}</b></td>`).join('')}
+        </table>
+        <table class="wbt">
+          ${[['T','禾'],['R','白'],['E','月'],['W','人'],['Q','金'],['Y','言'],['U','立'],['I','水'],['O','火'],['P','之']]
+            .map(k => `<td><b>${k[0]}=${k[1]}</b></td>`).join('')}
+        </table>
+        <table class="wbt">
+          ${[['N','已'],['B','子'],['V','女'],['C','又'],['X','纟']]
+            .map(k => `<td><b>${k[0]}=${k[1]}</b></td>`).join('')}
+        </table>
+        <div class="box">例如 王 = <b>gggg</b>，木 = <b>ssss</b>，水 = <b>iiii</b>，口 = <b>kkkk</b>。</div>`,
+      points: ['键名字 = 口诀里第一个字', '打法：同一个键连按 4 下', '这是最简单的五笔输入，先练熟 25 个'],
+      drills: [
+        { label: '王 = gggg', text: 'gggg' },
+        { label: '木 = ssss，水 = iiii', text: 'ssssiiii' }
+      ]
+    },
+    {
+      id: 'l4-4',
+      title: '成字字根：键名 + 首笔 + 次笔 + 末笔',
+      mins: '12 分钟',
+      intro: `
+        <p>有些字根<b>自己就是一个字</b>（如 十、五、上、止、三），打法叫「成字字根」，规则是：</p>
+        <div class="box"><b>键名 + 第一笔 + 第二笔 + 最后一笔</b><br>不足 4 码就打完为止。</div>
+        <p>五种笔画在五笔里的编码是：<b>横 G、竖 H、撇 T、捺 Y、折 N</b>。</p>
+        <table class="wbt">
+          <tr><th>字</th><th>所在键</th><th>首笔</th><th>次笔</th><th>末笔</th><th>编码</th></tr>
+          <tr><td>十</td><td>f</td><td>一(g)</td><td>丨(h)</td><td>—</td><td><b>fgh</b></td></tr>
+          <tr><td>三</td><td>d</td><td>一(g)</td><td>一(g)</td><td>一(g)</td><td><b>dggg</b></td></tr>
+          <tr><td>五</td><td>g</td><td>一(g)</td><td>丨(h)</td><td>一(g)</td><td><b>gghg</b></td></tr>
+          <tr><td>上</td><td>h</td><td>丨(h)</td><td>一(g)</td><td>一(g)</td><td><b>hhgg</b></td></tr>
+          <tr><td>止</td><td>h</td><td>丨(h)</td><td>一(g)</td><td>丨(h)</td><td><b>hhg</b></td></tr>
+        </table>`,
+      points: ['先找它在哪个键，再补首笔、次笔、末笔', '笔画 → 键：横G 竖H 撇T 捺Y 折N', '笔画少的字编码就短（十=fgh 只有三码）'],
+      drills: [
+        { label: '十 = fgh', text: 'fgh' },
+        { label: '五 = gghg', text: 'gghg' },
+        { label: '上 = hhgg', text: 'hhgg' }
+      ]
+    },
+    {
+      id: 'l4-5',
+      title: '合体字：取 一、二、三、末 四个字根',
+      mins: '14 分钟',
+      intro: `
+        <p>能拆开的字（合体字）按<b>书写顺序</b>取字根：</p>
+        <ul>
+          <li>正好 4 个字根：<b>一、二、三、四</b>（全打出来）。</li>
+          <li>多于 4 个：取 <b>第一、第二、第三、最后</b>（一二三末）。</li>
+          <li>不足 4 个：<b>补一个「识别码」</b>（见下一关）。</li>
+        </ul>
+        <div class="box">例（先拆，再对键）：<br>好 = 女(v) + 子(b) → 缺码，补识别码 → <b>vbg</b><br>明 = 日(j) + 月(e) → <b>jeg</b><br>打 = 扌(r) + 丁(s) → <b>rsh</b></div>`,
+      points: ['拆字顺序 = 写字顺序（先左后右、先上后下）', '超过 4 个字根就丢中间的，保「一二三末」', '只有 2–3 个字根的，要补识别码'],
+      drills: [
+        { label: '好 = vbg', text: 'vbg' },
+        { label: '明 = jeg', text: 'jeg' }
+      ]
+    },
+    {
+      id: 'l4-6',
+      title: '识别码：末笔 + 字型',
+      mins: '14 分钟',
+      intro: `
+        <p>拆出的字根不到 4 个时，加一个<b>识别码</b>。它由两件事决定：</p>
+        <div class="box"><b>末笔的类型</b>（横1 竖2 撇3 捺4 折5 区号）＋ <b>字型</b>（左右1 上下2 杂合3 位号）</div>
+        <table class="wbt">
+          <tr><th>字型 ＼ 末笔</th><th>横</th><th>竖</th><th>撇</th><th>捺</th><th>折</th></tr>
+          <tr><td>左右型（1）</td><td>G</td><td>H</td><td>T</td><td>Y</td><td>N</td></tr>
+          <tr><td>上下型（2）</td><td>F</td><td>J</td><td>R</td><td>U</td><td>B</td></tr>
+          <tr><td>杂合型（3）</td><td>D</td><td>K</td><td>E</td><td>I</td><td>V</td></tr>
+        </table>
+        <div class="box">吧 = 口(k) + 巴(c)：末笔是折、左右型 → 识别码 <b>N</b> → <b>kcn</b><br>字 = 宀(p) + 子(b)：末笔是横、上下型 → 识别码 <b>F</b> → <b>pbf</b><br>中 = 口(k) + 丨(h)：末笔是竖、杂合型 → 识别码 <b>K</b> → <b>khk</b></div>`,
+      points: ['先看末笔 → 定区（横1竖2撇3捺4折5）', '再看字型 → 定位（左右1 上下2 杂合3）', '区号位号合起来就是那个字母键'],
+      drills: [
+        { label: '吧 = kcn', text: 'kcn' },
+        { label: '字 = pbf', text: 'pbf' },
+        { label: '中 = khk', text: 'khk' }
+      ]
+    },
+    {
+      id: 'l4-7',
+      title: '简码与词组：真正提速的关键',
+      mins: '12 分钟',
+      intro: `
+        <p>五笔快，靠的不是打得快，而是<b>打得少</b>。</p>
+        <ul>
+          <li><b>一级简码</b>：25 个最常用字，只打 1 个字母 + 空格。例如 我=q，的=r，是=j，在=d，不=i，了=b，人=w，中=k，国=l，为=o，这=p。</li>
+          <li><b>二级简码</b>：只打前两码 + 空格，例如 好=vb，明=je。</li>
+          <li><b>三级简码</b>：打前三码 + 空格。</li>
+          <li><b>词组</b>：两字词各取前两码（中国 = kh + lg → <b>khlg</b>）；三字词取前两字第一码 + 第三字前两码；四字及以上取每字第一码。</li>
+          <li><b>Z 键</b>：万能学习键，忘了编码可以打 z 让输入法提示。</li>
+        </ul>`,
+      points: ['一级简码：25 个高频字一键上屏', '二级简码：两码 + 空格，最常用的组合要背', '词组按「每字取前两码」拆'],
+      drills: [
+        { label: '一级简码：我(q) 的(r) 是(j)', text: 'qrj' },
+        { label: '词组：中国 = khlg', text: 'khlg' }
+      ]
+    },
+    {
+      id: 'l4-8',
+      title: '五笔学习路线与版本说明',
+      mins: '6 分钟',
+      intro: `
+        <p><b>建议路线（每天 15–20 分钟）：</b></p>
+        <ul>
+          <li>第 1 周：背 25 字根口诀，能看着键盘说出每区口诀。</li>
+          <li>第 2 周：练键名字（连按四下）与成字字根。</li>
+          <li>第 3 周：练二级简码和 300 个常用字。</li>
+          <li>第 4 周起：用词组、一级简码开始整句练习。</li>
+        </ul>
+        <div class="box">版本说明：本课程按 <b>86 版五笔</b> 讲解，这也是教材中使用最多的一版；另有 98 版、新世纪版等，字根位置有调整。<br>另外 Z 键是学习键，不是字根键。</div>
+        <p>想在哪一版上练，就把输入法切到对应的五笔方案再练本关后面的编码。</p>`,
+      points: ['先背口诀 → 再练简码 → 最后整句', '86 版口诀各家略有出入，但键位一致', '每天少量多次，比一次练两小时有效'],
+      drills: [{ label: '最后一次综合：王(g)、好(vb)、明(je)', text: 'ggggvbje' }]
+    }
+  ]
+});
+
+
+/* 词表小工具：每个词 → 中文翻译 → 有什么用（一句话） */
+function V(rows){
+  var h = '<table class="wbt vt"><thead><tr><th>单词 / 写法</th><th>中文翻译</th><th>有什么用（一句话记住）</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h += '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+/* =========================================================
+   零基础课堂 · 第 5 阶：编程启蒙（幼儿园 4–6 岁，家长陪练，不插电）
+   ========================================================= */
+STAGES.push({
+  id: 's5',
+  name: '第 5 阶 · 编程启蒙',
+  age: '4–6 岁（幼儿园）· 家长陪练，不插电',
+  lessons: [
+    {
+      id: 'p5-1',
+      title: '什么是程序：给大人下指令',
+      mins: '5 分钟',
+      intro: `
+        <p><b>程序</b>就是「<b>一步一步的指令</b>」，就像给机器人小鬼排队下命令。</p>
+        <div class="box">游戏：家长当机器人，宝宝来下指令<br>「站起来」→「向前走三步」→「拍拍手」<br>家长只会照做，不会自己猜。</div>
+        <p>电脑很听话，但它<b>只听得懂指令</b>，不会猜你心里想什么。所以要把每一步都说清楚，而且顺序不能乱。</p>`,
+      points: ['程序 = 一步一步的指令', '电脑只会照做，不会猜', '每一步都要说清楚，顺序不能乱'],
+      drills: [
+        { label: '给机器人下指令：按顺序敲 a → b → c', text: 'abc' }
+      ]
+    },
+    {
+      id: 'p5-2',
+      title: '顺序：先做这件事，再做那件事',
+      mins: '5 分钟',
+      intro: `
+        <p><b>顺序</b>（sequence）就是「先做第 1 步，再做第 2 步，最后做第 3 步」。</p>
+        <div class="box">刷牙的顺序：拿杯子 → 挤牙膏 → 刷牙 → 漱口<br>如果把「漱口」放到最前面，就搞笑啦。</div>
+        <p>写程序也是这样：<b>一行一行，从上往下</b>执行。</p>`,
+      points: ['一行一行从上往下走', '顺序错了，结果就错了', '生活里的顺序，就是最简单的程序'],
+      drills: [
+        { label: '按顺序敲三遍：a b c', text: 'abcabc' }
+      ]
+    },
+    {
+      id: 'p5-3',
+      title: '循环：重复的事交给电脑',
+      mins: '5 分钟',
+      intro: `
+        <p>要「搓手 3 下」，可以说三次，也可以用<b>循环</b>（loop）：<b>「重复 3 次：搓手」</b>。</p>
+        <div class="box">循环 = 把一件重复的事，装进一个「重复做 N 次」的盒子里</div>
+        <p>要洗 100 次呢？说 100 遍太累了，用循环一句话就好——这就是电脑厉害的地方。</p>`,
+      points: ['循环 = 重复做 N 次', '重复越多，循环越省事', '循环里一定说清楚「做几次」'],
+      drills: [
+        { label: '循环 3 次：连续敲 a a a', text: 'aaa' }
+      ]
+    },
+    {
+      id: 'p5-4',
+      title: '判断：如果……就……',
+      mins: '6 分钟',
+      intro: `
+        <p><b>判断</b>（if … else）就是「<b>如果</b>怎样，<b>就</b>怎样；<b>否则</b>就那样」。</p>
+        <div class="box">如果 下雨 → 带雨伞<br>否则 → 戴帽子</div>
+        <p>电脑也是这样看情况办事的：天气、分数、时间，都可以拿来「如果」一下。</p>`,
+      points: ['如果 A 就 B，否则就 C', '判断要有明确的条件', '条件不同，走的路线不同'],
+      drills: [
+        { label: '两种选择都敲一遍：a 然后再 b', text: 'ab' }
+      ]
+    },
+    {
+      id: 'p5-5',
+      title: '变量：会变的小盒子',
+      mins: '5 分钟',
+      intro: `
+        <p><b>变量</b>（variable）就像一个小盒子，盒子上贴着名字，里面装着会变的东西。</p>
+        <div class="box">盒子「苹果数」：开始是 3 个 → 吃掉 1 个 → 现在变成 2 个<br>名字不变，里面的数会变，所以叫「变量」。</div>
+        <p>写程序时，我们会把分数、名字、年龄都放进这样的盒子里。</p>`,
+      points: ['变量 = 贴了名字的小盒子', '名字不变，里面的值可以变', '要用之前，先给它装个东西'],
+      drills: [
+        { label: '给盒子装个数：敲 x 再敲 3', text: 'x3' }
+      ]
+    },
+    {
+      id: 'p5-6',
+      title: '出错很正常：找 Bug 小侦探',
+      mins: '5 分钟',
+      intro: `
+        <p>程序写错了叫 <b>Bug</b>（小虫子），把它找出来修好叫 <b>Debug</b>（捉虫子）。</p>
+        <div class="box">捉虫三步：<br>1. 看哪里不对（现象）<br>2. 猜是哪一步错了（猜测）<br>3. 改好，再试一次（验证）</div>
+        <p>电脑不会生气，它只会「照错的做」——所以错了一定能找出来。会找错的孩子，学得最快。</p>`,
+      points: ['Bug = 程序里的小错误', 'Debug = 把错误找出来改掉', '错了不丢人，会改才厉害'],
+      drills: [
+        { label: '小侦探出发：敲 bug 三个字母', text: 'bug' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 6 阶：编程通用词汇（每个词都配中文翻译 + 有什么用）
+   ========================================================= */
+STAGES.push({
+  id: 's6',
+  name: '第 6 阶 · 编程通用词汇',
+  age: '7 岁以上 · 讲中文就能懂',
+  lessons: [
+    {
+      id: 'p6-1',
+      title: '最常出现的 12 个编程词',
+      mins: '8 分钟',
+      intro: `
+        <p>不管学哪门语言，下面这些词天天见。先认识它们，再看代码就不慌了。</p>
+        ${V([
+          ['program', '程序', '写给电脑的一串指令'],
+          ['code / source code', '代码 / 源代码', '人写的程序文字'],
+          ['statement', '语句', '程序里的一行命令'],
+          ['variable', '变量', '装数据的小盒子'],
+          ['value', '值', '盒子里装的具体东西'],
+          ['type', '类型', '这个数据是数字、文字还是其它'],
+          ['function', '函数 / 功能', '打包好的一段可反复用的指令'],
+          ['parameter', '参数', '函数括号里的「输入口」'],
+          ['return', '返回', '函数算完以后把结果交出来'],
+          ['comment', '注释', '写给人看的说明，电脑不执行'],
+          ['keyword', '关键字', '语言保留的专用词，如 if、for'],
+          ['input / output', '输入 / 输出', '外面喂给程序的数据 / 程序给外面的结果']
+        ])}`,
+      points: ['program = 程序，code = 代码', 'variable 是盒子，value 是盒子里的东西', 'comment 只是写给人看的，电脑不管它'],
+      drills: [
+        { label: '打一打这些高频词', text: 'code value type function' }
+      ]
+    },
+    {
+      id: 'p6-2',
+      title: '数据与类型：电脑怎么分辨东西',
+      mins: '8 分钟',
+      intro: `
+        <p>电脑眼里，数字和文字是两种东西：<b>"123"</b> 是文字（字符串），<b>123</b> 才是数字。</p>
+        ${V([
+          ['string', '字符串', '一串文字，用引号包起来，如 "你好"'],
+          ['number / int / float', '数字 / 整数 / 小数', '用来算数，int 不带小数点，float 带'],
+          ['boolean', '布尔值', '只有真、假两种：true / false，用来做判断'],
+          ['null / None', '空 / 无', '表示「这里现在什么都没有」'],
+          ['undefined', '未定义', '还没给它装东西'],
+          ['array / list', '数组 / 列表', '一排排好队的数据，按顺序放'],
+          ['object / dict', '对象 / 字典', '带标签的盒子：名字 → 值'],
+          ['constant', '常量', '装进去就不许再改的盒子']
+        ])}`,
+      points: ['文字要加引号，数字不加', 'true / false 专门用来做判断', '列表按顺序，字典按名字找'],
+      drills: [
+        { label: '敲一敲：数字、文字、真假', text: '123 "abc" true' }
+      ]
+    },
+    {
+      id: 'p6-3',
+      title: '控制流程：程序怎么走路线',
+      mins: '8 分钟',
+      intro: `
+        <p>程序平时一行一行往下走，遇到下面这些词就会「拐弯」「回头」「跳出去」。</p>
+        ${V([
+          ['if', '如果', '条件成立才做后面的事'],
+          ['else', '否则', 'if 不成立时改走这条路'],
+          ['else if / elif', '否则如果', '再给一个条件试试'],
+          ['for', '对于 / 循环', '知道要重复几次时用它'],
+          ['while', '当……的时候', '条件还成立就一直重复'],
+          ['break', '中断', '马上跳出整个循环'],
+          ['continue', '继续', '跳过这一轮，直接开始下一轮'],
+          ['switch / match', '多选一', '好几个选项里挑一个'],
+          ['loop', '循环', '重复做，循环的统称']
+        ])}`,
+      points: ['if / else 是两条岔路', 'for 知道次数，while 看条件', 'break 跳出去，continue 进下一轮'],
+      drills: [
+        { label: '敲一敲：if else for while', text: 'if else for while' }
+      ]
+    },
+    {
+      id: 'p6-4',
+      title: '函数、模块与类：把大问题变小',
+      mins: '8 分钟',
+      intro: `
+        <p>程序大了以后，要把内容分块、起名字，这就要靠下面这些词。</p>
+        ${V([
+          ['function / def', '函数 / 定义函数', '把一段指令打包，起个名字反复用'],
+          ['parameter / argument', '形参 / 实参', '函数括号里的输入口 / 真正传进去的值'],
+          ['call', '调用', '用名字喊函数来干活'],
+          ['return', '返回', '交回结果，函数就结束了'],
+          ['scope', '作用域', '变量能被看到的范围'],
+          ['module', '模块', '一个文件或一包功能的单位'],
+          ['library / package', '库 / 包', '别人写好、可以直接拿来用的代码'],
+          ['import / include', '导入 / 包含', '把别人的功能搬进来用'],
+          ['class', '类', '一张设计图，用来造出很多同类的东西'],
+          ['object / instance', '对象 / 实例', '按图纸造出来的具体东西'],
+          ['method', '方法', '对象自己会做的动作']
+        ])}`,
+      points: ['函数 = 打包起来反复用的指令', '库 / 包 = 别人写好的现成工具', '类 = 图纸，对象 = 造出来的成品'],
+      drills: [
+        { label: '敲一敲：function return class object', text: 'function return class object' }
+      ]
+    },
+    {
+      id: 'p6-5',
+      title: '出错与调试：bug / debug / test',
+      mins: '7 分钟',
+      intro: `
+        <p>写程序一半时间在写，一半时间在找错。这些词是你的「侦探工具」。</p>
+        ${V([
+          ['bug', '错误 / 漏洞', '程序里不对的地方'],
+          ['debug', '调试 / 捉虫', '把错误找出来并修好'],
+          ['error', '错误', '电脑说：这件事我做不了'],
+          ['exception', '异常', '程序跑着跑着出的意外情况'],
+          ['try / catch', '尝试 / 捕获', '试着做，出错就接住，别让程序崩掉'],
+          ['log', '日志', '把过程记下来，方便回头查'],
+          ['test', '测试', '检查程序对不对'],
+          ['assert', '断言', '先定一个必须成立的条件来检查'],
+          ['syntax error', '语法错误', '写法不合规则，电脑看不懂'],
+          ['runtime error', '运行时错误', '写对了但跑起来才出错']
+        ])}`,
+      points: ['bug 是错误，debug 是修好它', '语法错误 = 写错格式', '日志 log 是查错最重要的线索'],
+      drills: [
+        { label: '敲一敲：bug debug error test', text: 'bug debug error test' }
+      ]
+    },
+    {
+      id: 'p6-6',
+      title: '电脑是怎么把代码跑起来的',
+      mins: '8 分钟',
+      intro: `
+        <p>代码写好了，电脑是怎么读懂的呢？看这些词。</p>
+        ${V([
+          ['compiler', '编译器', '把整份代码一次性翻译成机器语言，如 C、C++、Go'],
+          ['interpreter', '解释器', '一边读一边翻译执行，如 Python、JavaScript'],
+          ['CPU', '中央处理器', '电脑里真正做计算的大脑'],
+          ['memory / RAM', '内存', '临时放数据的地方，快但断电就没了'],
+          ['bit / byte', '位 / 字节', '最小单位 / 8 个位=1 字节'],
+          ['binary', '二进制', '电脑只认 0 和 1'],
+          ['operating system', '操作系统', '管电脑的管家：Windows、macOS、Android'],
+          ['API', '应用程序接口', '别人留好的「窗口」，按规矩问就能拿数据'],
+          ['server', '服务器', '网上一直开着、替大家干活的电脑'],
+          ['database', '数据库', '把数据整齐存起来、随时能查的地方'],
+          ['open source', '开源', '代码公开，谁都能看、能用、能改']
+        ])}`,
+      points: ['编译 = 一次性翻译，解释 = 一边读一边翻', '1 byte = 8 bit，电脑只懂 0 和 1', 'API、服务器、数据库是联网程序的三大件'],
+      drills: [
+        { label: '敲一敲：compiler cpu byte api', text: 'compiler cpu byte api' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 7 阶：HTML + CSS（网页的骨架和衣服）
+   ========================================================= */
+STAGES.push({
+  id: 's7',
+  name: '第 7 阶 · HTML + CSS',
+  age: '8 岁以上 · 做网页',
+  lessons: [
+    {
+      id: 'p7-1',
+      title: 'HTML：网页的骨架（标签词表）',
+      mins: '10 分钟',
+      intro: `
+        <p><b>HTML</b> 用一对对「标签」告诉浏览器：这里是标题、这里是段落、这里是一张图。</p>
+        <div class="box">&lt;h1&gt;你好&lt;/h1&gt; —— h1 是「一级标题」，成对出现：开始标签 + 结束标签（带 /）</div>
+        ${V([
+          ['&lt;html&gt;', '网页的根', '包住整张网页，一页一个'],
+          ['&lt;head&gt;', '网页的头部', '放标题、编码等「给浏览器看」的信息'],
+          ['&lt;title&gt;', '标签页标题', '浏览器标签上显示的字'],
+          ['&lt;body&gt;', '网页的主体', '用户真正看到的内容都写在这里'],
+          ['&lt;h1&gt;~&lt;h6&gt;', '一~六级标题', 'h1 最大最重要，h6 最小'],
+          ['&lt;p&gt;', '段落', '一段文字'],
+          ['&lt;a href="..."&gt;', '超链接', '点一下跳到另一个网页'],
+          ['&lt;img src="..."&gt;', '图片', '这里放一张图'],
+          ['&lt;ul&gt; / &lt;li&gt;', '无序列表 / 列表项', '做小圆点的清单'],
+          ['&lt;div&gt;', '块 / 分区', '装东西的盒子，用来划分区域'],
+          ['&lt;span&gt;', '行内小盒子', '给一小段字单独上样式'],
+          ['&lt;table&gt; / &lt;tr&gt; / &lt;td&gt;', '表格 / 行 / 单元格', '做表格数据'],
+          ['&lt;button&gt;', '按钮', '可以点的一个按钮'],
+          ['&lt;input&gt;', '输入框', '让用户打字的地方']
+        ])}`,
+      points: ['标签成对出现：&lt;h1&gt; … &lt;/h1&gt;', '属性写在开始标签里，如 href、src', '&lt;head&gt; 给浏览器看，&lt;body&gt; 给人看'],
+      drills: [
+        { label: '敲一敲第一个标题标签', text: '<h1>Hello</h1>' },
+        { label: '再敲一个段落标签', text: '<p>Hello</p>' }
+      ]
+    },
+    {
+      id: 'p7-2',
+      title: 'CSS：网页的衣服（样式词表）',
+      mins: '10 分钟',
+      intro: `
+        <p><b>CSS</b> 决定网页「长什么样」：颜色、大小、间距、位置。</p>
+        <div class="box">h1 { color: red; font-size: 32px; }<br>读作：h1 这个标签，文字变红，字号 32 像素。</div>
+        ${V([
+          ['CSS', '层叠样式表', '给 HTML 穿衣服，管颜色和排版'],
+          ['selector', '选择器', '决定「给谁」上样式，如 h1、.card'],
+          ['.class', '类名', '给一类元素起名字，如 class="card"'],
+          ['#id', '编号', '给唯一一个元素起的名字'],
+          ['color', '文字颜色', '字是什么颜色'],
+          ['background', '背景', '后面的底色或图片'],
+          ['font-size', '字号', '字的大小'],
+          ['font-family', '字体', '用哪种字体'],
+          ['margin', '外边距', '自己「外面」留多少空'],
+          ['padding', '内边距', '自己「里面」留多少空'],
+          ['border', '边框', '四周的线'],
+          ['width / height', '宽 / 高', '元素多大'],
+          ['display: flex', '弹性布局', '让一排元素横着排好，最常用'],
+          ['display: grid', '网格布局', '整齐地排成格子']
+        ])}`,
+      points: ['CSS = 选择器 + { 属性: 值; }', 'margin 是外面的空，padding 是里面的空', 'flex 管横排，grid 管格子'],
+      drills: [
+        { label: '敲一条最简单的样式', text: 'color: red;' }
+      ]
+    },
+    {
+      id: 'p7-3',
+      title: '合起来：我的第一个网页',
+      mins: '8 分钟',
+      intro: `
+        <p>把 HTML 和 CSS 放在同一个文件里，就是一个完整的网页。把下面的内容存成 <b>index.html</b> 双击就能看见：</p>
+        <div class="box">&lt;!DOCTYPE html&gt;<br>&lt;html&gt;<br>&nbsp;&nbsp;&lt;head&gt;&lt;title&gt;我的网页&lt;/title&gt;&lt;/head&gt;<br>&nbsp;&nbsp;&lt;body&gt;<br>&nbsp;&nbsp;&nbsp;&nbsp;&lt;h1&gt;Hello&lt;/h1&gt;<br>&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;我是小小程序员&lt;/p&gt;<br>&nbsp;&nbsp;&lt;/body&gt;<br>&lt;/html&gt;</div>
+        <p><b>DOCTYPE</b> 是告诉浏览器「这是最新版的网页写法」；<b>&lt;/html&gt;</b> 表示网页结束。</p>`,
+      points: ['一个网页从 &lt;!DOCTYPE html&gt; 开始', 'head 写标题，body 写内容', '存成 .html 双击就能打开'],
+      drills: [
+        { label: '敲一敲网页的开始与结束', text: '<html></html>' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 8 阶：JavaScript（让网页动起来）
+   ========================================================= */
+STAGES.push({
+  id: 's8',
+  name: '第 8 阶 · JavaScript',
+  age: '8 岁以上 · 网页的魔法',
+  lessons: [
+    {
+      id: 'p8-1',
+      title: 'JS 基础：变量、条件、循环、函数',
+      mins: '10 分钟',
+      intro: `
+        <p><b>JavaScript</b>（简称 JS）是浏览器里的语言——你正在用的这个网页，就是它写的。</p>
+        ${V([
+          ['let', '声明变量', '造一个可以改内容的盒子'],
+          ['const', '声明常量', '造一个不许改的盒子'],
+          ['var', '旧式变量', '老写法，现在少用了'],
+          ['=', '赋值', '把右边的值装进左边的盒子，不是「等于」'],
+          ['===', '严格相等', '判断两边是不是完全一样（常用）'],
+          ['if / else', '如果 / 否则', '两条岔路'],
+          ['for', 'for 循环', '按次数重复，如 for (let i=0; i&lt;10; i++)'],
+          ['while', '当……时循环', '条件成立就一直重复'],
+          ['function', '函数', '打包一段可重复用的代码'],
+          ['return', '返回', '把结果交出去'],
+          ['=&gt;', '箭头函数', '更短的函数写法，(a) =&gt; a + 1'],
+          ['console.log()', '在控制台打印', '最常用的「看一眼结果」的方法'],
+          ['alert()', '弹窗', '在浏览器里弹出提示框'],
+          ['// 与 /* */', '注释', '写给人看的说明，电脑不执行']
+        ])}`,
+      points: ['let 可变，const 不可变', '= 是装进去，=== 才是比较', 'console.log() 是你最好的朋友'],
+      drills: [
+        { label: '敲一敲：定义变量', text: 'let a = 1;' },
+        { label: '敲一敲：打印结果', text: 'console.log(a);' }
+      ]
+    },
+    {
+      id: 'p8-2',
+      title: 'JS 操作网页：document 与事件',
+      mins: '9 分钟',
+      intro: `
+        <p>想让按钮点下去有反应，就要用到「找元素」和「听事件」。</p>
+        ${V([
+          ['document', '整个网页文档', 'JS 访问网页的入口'],
+          ['document.getElementById("x")', '按编号找元素', '找到 id="x" 的那个元素'],
+          ['document.querySelector(".card")', '按选择器找元素', '用 CSS 的选择器语法找，最常用'],
+          ['element.textContent', '元素的文字', '读 / 改这个元素里的文字'],
+          ['element.innerHTML', '元素的内部 HTML', '连标签一起读 / 改'],
+          ['element.style.color', '元素的样式', '直接用 JS 改颜色等样式'],
+          ['element.classList.add()', '加一个类名', '切换样式最方便的办法'],
+          ['addEventListener()', '监听事件', '给元素装上「发生某事就做事」的开关'],
+          ['click', '点击事件', '用户点一下时触发'],
+          ['input', '输入事件', '用户在输入框打字时触发'],
+          ['setTimeout()', '定时器', '过一会儿再做某件事'],
+          ['JSON', '数据格式', '电脑之间传数据的通用写法，长得像对象']
+        ])}`,
+      points: ['先 querySelector 找到元素', '再 addEventListener 听事件', '最后改 textContent 或 classList'],
+      drills: [
+        { label: '敲一敲：找到元素', text: 'document.querySelector(".card")' }
+      ]
+    },
+    {
+      id: 'p8-3',
+      title: 'JS 常用方法与数据类型',
+      mins: '9 分钟',
+      intro: `
+        <p>处理文字和列表时，这几个方法几乎天天用。</p>
+        ${V([
+          ['string', '字符串', '文字，用引号包起来'],
+          ['number / boolean', '数字 / 真假值', '123 是数字，true/false 是判断结果'],
+          ['null / undefined', '空 / 未定义', '没有值 / 还没赋值'],
+          ['.length', '长度', '字符串有几个字、数组有几项'],
+          ['[ ]', '数组', '一排数据，用下标 0、1、2 取'],
+          ['{ }', '对象', '名字: 值 的组合'],
+          ['.push()', '末尾添加', '往数组后面加一项'],
+          ['.map()', '逐项变身', '把每一项变成新东西，返回新数组'],
+          ['.filter()', '筛选', '只留下符合条件的项'],
+          ['.forEach()', '逐个处理', '对每一项做一件事'],
+          ['parseInt()', '转成整数', '把文字 "123" 变成数字 123'],
+          ['Math.random()', '随机数', '拿一个 0~1 之间的随机小数']
+        ])}`,
+      points: ['数组下标从 0 开始', 'map 变身、filter 筛选、forEach 逐个跑', 'JSON、Math、Date 都是内置工具'],
+      drills: [
+        { label: '敲一敲：数组的筛选', text: 'arr.filter(x => x > 0)' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 9 阶：Python（最适合入门的语言）
+   ========================================================= */
+STAGES.push({
+  id: 's9',
+  name: '第 9 阶 · Python',
+  age: '8 岁以上 · 入门首选',
+  lessons: [
+    {
+      id: 'p9-1',
+      title: 'Python 基础词汇表',
+      mins: '10 分钟',
+      intro: `
+        <p><b>Python</b> 的代码像英文句子一样好读，是很多人（和人工智能）的第一门语言。</p>
+        ${V([
+          ['print()', '打印 / 输出', '把内容显示在屏幕上'],
+          ['input()', '输入', '等用户敲一行字进来'],
+          ['# ', '注释', '这一行是写给人看的，不执行'],
+          ['if / elif / else', '如果 / 否则如果 / 否则', '做判断，注意冒号'],
+          ['for i in range(5)', '循环 5 次', 'range(5) 就是 0、1、2、3、4'],
+          ['while', '当……时循环', '条件成立就一直重复'],
+          ['def', '定义函数', 'def hello(): 造一个新的功能'],
+          ['return', '返回', '把结果交出去'],
+          ['import', '导入', '把别人写好的模块拿来用'],
+          ['len()', '长度', '数一数有几个'],
+          ['list / [ ]', '列表', '一排数据，如 [1, 2, 3]'],
+          ['dict / { }', '字典', '名字对值，如 {"名字": "小明"}'],
+          ['True / False / None', '真 / 假 / 空', '布尔值和空值，首字母大写'],
+          ['range()', '范围', '生成一串数字'],
+          ['f"..."', '格式化字符串', '把变量直接塞进文字里，如 f"你好{v}"']
+        ])}`,
+      points: ['print 输出，input 输入', '冒号和缩进是 Python 的规矩', '列表用 [ ]，字典用 { }'],
+      drills: [
+        { label: '敲一敲：Hello, world', text: 'print("hello")' },
+        { label: '敲一敲：循环 5 次', text: 'for i in range(5):' }
+      ]
+    },
+    {
+      id: 'p9-2',
+      title: 'Python 练习：一步步写下去',
+      mins: '9 分钟',
+      intro: `
+        <p>把下面的代码存成 <b>hello.py</b>，用 Python 打开就运行：</p>
+        <div class="box">print("你好，我是小明")<br>for i in range(3):<br>&nbsp;&nbsp;&nbsp;&nbsp;print("第", i, "次")</div>
+        <p><b>缩进</b>（前面空 4 格）是 Python 的语法：表示这几行属于上面的 for 循环——不像别的语言用大括号。</p>
+        ${V([
+          ['缩进', 'indent', 'Python 用缩进表示「属于上一行」'],
+          [': ', '冒号', '表示下面要开始一段「子代码」'],
+          ['字符串拼接', '用 + 或 f-string', '把文字连起来'],
+          ['函数调用', '名字 + 括号', '括号里放参数，如 len("abc")'],
+          ['第三方库', 'pip 安装的包', '一行 import 就能用别人的功能']
+        ])}`,
+      points: ['一行一句，靠缩进分组', '遇到冒号，下一行要缩进', 'f-string 是最方便的拼字办法'],
+      drills: [
+        { label: '敲一敲：Python 的缩进循环', text: 'for i in range(3):' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 10 阶：C 语言（所有语言的基石）
+   ========================================================= */
+STAGES.push({
+  id: 's10',
+  name: '第 10 阶 · C 语言',
+  age: '10 岁以上 · 打地基',
+  lessons: [
+    {
+      id: 'p10-1',
+      title: 'C 语言词汇表',
+      mins: '10 分钟',
+      intro: `
+        <p><b>C 语言</b> 诞生于 1972 年，操作系统、芯片程序、嵌入式设备都用它。学会 C，再看别的语言都是「方言」。</p>
+        ${V([
+          ['#include &lt;stdio.h&gt;', '引入输入输出库', '有它才能用 printf、scanf'],
+          ['int main()', '主函数', '程序的入口，从这里开始跑'],
+          ['printf()', '格式化打印', '把内容显示在屏幕上，如 printf("hi");'],
+          ['scanf()', '格式化输入', '从键盘读书进来，要加 &amp; 取地址'],
+          ['int / char / float / double', '整数 / 字符 / 小数 / 双精度小数', '最常用的四种数据类型'],
+          ['if / else / for / while', '判断与循环', '和别的语言意思一样'],
+          ['return 0;', '返回 0', '告诉系统「程序正常结束」'],
+          ['; ', '分号', '一句结束必须有分号，C 很在意它'],
+          ['{ }', '大括号', '把几行圈成一「块」'],
+          ['// 与 /* */', '注释', '单行注释 / 多行注释'],
+          ['&amp;', '取地址', '拿到一个变量在内存里的位置，scanf 时必用'],
+          ['*', '指针', '存一个内存地址，是 C 最难也最厉害的地方'],
+          ['void', '空 / 无返回值', '表示「什么都不返回」'],
+          ['#define', '宏定义', '起一个全局替换的别名']
+        ])}`,
+      points: ['C 每句话结尾要分号', 'main 是程序的起点', '指针：* 是地址上的值，& 是取地址'],
+      drills: [
+        { label: '敲一敲：C 的程序入口', text: 'int main() {' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 11 阶：C++ / Java / C#（大厂和游戏常用）
+   ========================================================= */
+STAGES.push({
+  id: 's11',
+  name: '第 11 阶 · C++ / Java / C#',
+  age: '10 岁以上',
+  lessons: [
+    {
+      id: 'p11-1',
+      title: 'C++：在 C 上加面向对象',
+      mins: '9 分钟',
+      intro: `
+        <p><b>C++</b> 是 C 的升级版：更快更强，游戏、图形、竞赛、大型软件都离不开它。</p>
+        ${V([
+          ['#include &lt;iostream&gt;', '引入输入输出流', '有它才能用 cout / cin'],
+          ['using namespace std;', '使用标准命名空间', '省得每次写 std:: 前缀'],
+          ['cout &lt;&lt;', '输出', '把东西打印到屏幕，如 cout &lt;&lt; "hi";'],
+          ['cin &gt;&gt;', '输入', '从键盘读一个值进来'],
+          ['int main', '主函数', '程序的入口'],
+          ['class', '类', '把数据和行为打包成图纸'],
+          ['public / private', '公有 / 私有', '谁能访问这些成员'],
+          ['new / delete', '创建 / 释放', '在堆上造对象、用完要还回去'],
+          ['vector', '动态数组', '能自动变长的数组，最常用的容器'],
+          ['template', '模板', '写一份代码，适用很多种类型'],
+          ['-&gt;', '箭头成员访问', '用指针访问对象里的成员'],
+          ['::', '作用域符', '说明「这个是哪个里面的」，如 std::cout']
+        ])}`,
+      points: ['cout 输出、cin 输入', 'class 是图纸，public 才能被外面用', 'vector 比数组更好用'],
+      drills: [
+        { label: '敲一敲：C++ 打招呼', text: 'cout << "hi";' }
+      ]
+    },
+    {
+      id: 'p11-2',
+      title: 'Java：写一次，处处能跑',
+      mins: '9 分钟',
+      intro: `
+        <p><b>Java</b> 是安卓 App 和大公司后台系统的老牌主力，代码规范、生态庞大。</p>
+        ${V([
+          ['public static void main', '主方法', 'Java 程序的入口，写法固定'],
+          ['System.out.println()', '输出并换行', '把内容打印到屏幕'],
+          ['class', '类', 'Java 一切都是类，一个文件一个类'],
+          ['new', '创建对象', '按类造一个实例出来'],
+          ['String', '字符串', '文字类型，注意首字母大写'],
+          ['boolean / int / double', '真假 / 整数 / 小数', '基本数据类型'],
+          ['import', '导入', '把别的包里的类引进来'],
+          ['extends', '继承', '让一个类拥有父类的能力'],
+          ['implements', '实现接口', '按接口规定的样子写方法'],
+          ['final', '最终 / 不可变', '常量或不可被继承的类'],
+          ['try / catch', '尝试 / 捕获', '处理异常，防止程序崩溃'],
+          ['ArrayList', '动态数组', '常用的能变长的列表']
+        ])}`,
+      points: ['入口写死的 main 方法', 'System.out.println 就是打印', 'String 首字母大写，别写成 string'],
+      drills: [
+        { label: '敲一敲：Java 打印一行', text: 'System.out.println("hi");' }
+      ]
+    },
+    {
+      id: 'p11-3',
+      title: 'C#：微软阵营的主力',
+      mins: '8 分钟',
+      intro: `
+        <p><b>C#</b>（读作 C sharp）用来写 Windows 软件、Unity 游戏、企业系统。</p>
+        ${V([
+          ['using System;', '使用命名空间', '引入 System 里的基础类'],
+          ['namespace', '命名空间', '给代码分组，避免重名'],
+          ['Console.WriteLine()', '输出一行', '在屏幕上打印并换行'],
+          ['Console.ReadLine()', '读一行输入', '拿用户敲进来的一行字'],
+          ['class / struct', '类 / 结构体', '造东西的图纸 / 值类型的图纸'],
+          ['var', '自动推断类型', '让编译器自己猜，省得写类型名'],
+          ['foreach', '逐个循环', '把一串东西一个一个拿出来处理'],
+          ['public / private', '公有 / 私有', '访问权限'],
+          ['get / set', '属性和取值器', '带保护的读和写，比直接用变量安全'],
+          ['async / await', '异步 / 等待', '边等网络边干别的，不卡界面'],
+          ['Unity', '游戏引擎', '用 C# 写脚本做游戏']
+        ])}`,
+      points: ['Console.WriteLine 负责打印', 'var 让电脑自己猜类型', 'Unity 用 C# 做游戏'],
+      drills: [
+        { label: '敲一敲：C# 打印一行', text: 'Console.WriteLine();' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 12 阶：Go / Rust / PHP / SQL（各有专长的语言）
+   ========================================================= */
+STAGES.push({
+  id: 's12',
+  name: '第 12 阶 · Go / Rust / PHP / SQL',
+  age: '10 岁以上',
+  lessons: [
+    {
+      id: 'p12-1',
+      title: 'Go：云时代的简洁之选',
+      mins: '8 分钟',
+      intro: `
+        <p><b>Go</b> 是谷歌设计的语言，服务器、云服务、Docker / Kubernetes 都靠它。</p>
+        ${V([
+          ['package main', '主包', '程序的入口包'],
+          ['import', '导入包', '用别人写好的功能，如 "fmt"'],
+          ['func', '函数', '定义一段功能，func main() 是入口'],
+          ['fmt.Println()', '打印一行', 'Go 里最常用的输出'],
+          [':=', '自动声明并赋值', 'a := 1 就是造个变量 a 装 1'],
+          ['var', '声明变量', '类型明确时写 var x int = 1'],
+          ['for', '循环', 'Go 只有 for，既能当 for 也能当 while'],
+          ['if / else', '判断', '条件不必写括号'],
+          ['go', '开一个并发任务', 'go f() 让另一个任务同时跑'],
+          ['chan', '通道', '两个并发任务之间传数据的方式'],
+          ['struct', '结构体', '把几个字段组合成一种类型']
+        ])}`,
+      points: ['Go 只有 for 一种循环', ':= 自动造变量并赋值', 'go 关键字让任务同时跑'],
+      drills: [
+        { label: '敲一敲：Go 的入口函数', text: 'func main() {' }
+      ]
+    },
+    {
+      id: 'p12-2',
+      title: 'Rust：又快又安全',
+      mins: '8 分钟',
+      intro: `
+        <p><b>Rust</b> 用来写浏览器内核、系统工具、区块链等要求极高可靠性的程序。</p>
+        ${V([
+          ['fn', '函数', 'fn main() {} 是入口'],
+          ['let mut', '声明可变变量', 'let 默认不可变，加 mut 才能改'],
+          ['println!()', '打印（宏）', '带感叹号的是宏，println!("hi")'],
+          ['match', '多分支匹配', '比 if/else 更强的多选一'],
+          ['Option', '可能没有值', '用 Some / None 表示有值和没有，避免空指针'],
+          ['Result', '可能成功也可能出错', 'Ok / Err，把错误写进类型里'],
+          ['所有权 ownership', '内存管理规则', '谁拥有数据谁负责释放，不用垃圾回收'],
+          ['&amp;', '借用 / 引用', '只借来看看，不拿走所有权'],
+          ['struct / enum', '结构体 / 枚举', '自定义数据类型'],
+          ['cargo', '包管理工具', '建项目、拉依赖、编译一条命令搞定']
+        ])}`,
+      points: ['let 默认不能改，let mut 能改', 'Option 和 Result 处理「没有」和「出错」', '所有权是 Rust 最独特的概念'],
+      drills: [
+        { label: '敲一敲：Rust 打印一行', text: 'println!("hi");' }
+      ]
+    },
+    {
+      id: 'p12-3',
+      title: 'PHP：网页后端老将',
+      mins: '7 分钟',
+      intro: `
+        <p><b>PHP</b> 是很多网站的后台语言（包括 WordPress），学起来很快。</p>
+        ${V([
+          ['&lt;?php ... ?&gt;', 'PHP 代码开始 / 结束', '写在网页里的 PHP 代码块'],
+          ['echo', '输出', '把内容打印到网页上'],
+          ['$name', '变量', '带 $ 号的就是变量，如 $x = 1;'],
+          ['function', '函数', '定义一段功能'],
+          ['foreach', '逐个循环', '把数组一项一项拿出来'],
+          ['array / [ ]', '数组', '一排数据'],
+          ['require / include', '引入文件', '把另一个文件的内容搬进来'],
+          ['===', '严格相等', '类型和值都要一样'],
+          ['.', '字符串拼接', '用点把两段文字连起来'],
+          ['$_GET / $_POST', '接收表单数据', '拿网页里用户提交的数据']
+        ])}`,
+      points: ['变量要带 $ 符号', 'echo 负责输出', '用点号拼字符串'],
+      drills: [
+        { label: '敲一敲：PHP 输出', text: '<?php echo "hi"; ?>' }
+      ]
+    },
+    {
+      id: 'p12-4',
+      title: 'SQL：和数据库说话的语言',
+      mins: '8 分钟',
+      intro: `
+        <p><b>SQL</b> 专门用来问数据库问题：要哪些数据、按什么条件筛。</p>
+        ${V([
+          ['SELECT', '查询 / 选', '决定要哪几列'],
+          ['FROM', '从哪张表', '数据在哪个表格里'],
+          ['WHERE', '条件', '只留下符合条件的行'],
+          ['ORDER BY', '排序', '按某列升序 / 降序排'],
+          ['INSERT INTO', '插入数据', '往表里加一行'],
+          ['UPDATE ... SET', '更新数据', '改某几列的记录'],
+          ['DELETE FROM', '删除数据', '删掉某些行'],
+          ['JOIN', '连接两张表', '把两张表按关系拼一起看'],
+          ['GROUP BY', '分组', '按某列分组做统计'],
+          ['COUNT() / SUM()', '计数 / 求和', '最常用的统计函数'],
+          ['CREATE TABLE', '建表', '设计一张新表格'],
+          ['primary key', '主键', '唯一标识这一行的字段']
+        ])}`,
+      points: ['SELECT 要什么，FROM 从哪，WHERE 什么条件', '查询四件套：SELECT FROM WHERE ORDER BY', '改数据用 UPDATE / DELETE，记得加 WHERE'],
+      drills: [
+        { label: '敲一敲：最经典的一条查询', text: 'SELECT * FROM users;' }
+      ]
+    }
+  ]
+});
+
+/* =========================================================
+   第 13 阶：Scratch、其它语言与「语言地图」
+   ========================================================= */
+STAGES.push({
+  id: 's13',
+  name: '第 13 阶 · 语言地图与怎么选',
+  age: '全年龄 · 认全市面上的语言',
+  lessons: [
+    {
+      id: 'p13-1',
+      title: 'Scratch：幼儿园到小学的编程积木',
+      mins: '7 分钟',
+      intro: `
+        <p><b>Scratch</b> 是麻省理工学院做的积木编程：中文界面，不用写英文单词，把积木拖在一起就是程序。</p>
+        ${V([
+          ['积木块', 'block', '拼图一样的代码块，拼在一起就执行'],
+          ['绿旗', 'green flag', '点它就开始运行程序'],
+          ['角色', 'sprite', '舞台上的小猫、小人等主角'],
+          ['舞台', 'stage', '角色表演的地方'],
+          ['造型', 'costume', '一个角色的不同样子，可以切换'],
+          ['重复执行', 'repeat / forever', '循环积木'],
+          ['如果……那么', 'if-then', '判断积木'],
+          ['说 / 说几秒', 'say', '让角色冒出对话框'],
+          ['侦测', 'sensing', '碰到边缘、碰到颜色、按键按下等检测'],
+          ['变量', 'variable', '自己新建的计数器、生命值']
+        ])}`,
+      points: ['Scratch 不用写单词，拖积木就行', '绿旗开始，角色在舞台上动', '和打字课的「循环、判断、变量」一模一样'],
+      drills: [
+        { label: '敲一敲：Scratch 文件后缀 .sb3', text: 'sb3' }
+      ]
+    },
+    {
+      id: 'p13-2',
+      title: '其它常见语言：Swift / Kotlin / Ruby / TypeScript / Shell',
+      mins: '8 分钟',
+      intro: `
+        ${V([
+          ['Swift', '苹果的语言', '写 iPhone / iPad / Mac 的 App'],
+          ['let / var', '常量 / 变量', 'Swift 里 let 不能改，var 能改'],
+          ['Kotlin', '安卓官方语言', '写安卓 App，比 Java 更简短'],
+          ['Ruby', '优雅的脚本语言', '写网站、写小工具，读起来像聊天'],
+          ['TypeScript', '带类型的 JavaScript', '大型前端项目的必备，多写了类型更不容易出错'],
+          ['interface / type', '接口 / 类型别名', 'TypeScript 里描述数据长什么样'],
+          ['Shell', '终端脚本', '在命令行里自动批量干活'],
+          ['echo / cd / ls / cat', '输出 / 换目录 / 列文件 / 看文件', '终端里最常用的四条命令'],
+          ['Markdown', '轻量标记语言', '写文档、写笔记，用 # 表示标题'],
+          ['Git', '版本管理工具', '记录每次修改，改坏了能回退']
+        ])}`,
+      points: ['iPhone 用 Swift，安卓用 Kotlin', 'TypeScript = JavaScript + 类型', 'Shell 和 Git 是程序员每天都用的工具'],
+      drills: [
+        { label: '敲一敲：终端最常用的命令', text: 'ls -la' }
+      ]
+    },
+    {
+      id: 'p13-3',
+      title: '语言地图：什么领域用什么语言',
+      mins: '8 分钟',
+      intro: `
+        <p>市面上主流语言一张表看完——选语言不迷路。</p>
+        ${V([
+          ['Scratch', '积木编程', '幼儿园~小学入门，做小游戏'],
+          ['Python', '人工智能 / 数据分析 / 自动化', '最容易上手，AI 首选'],
+          ['JavaScript', '网页前端', '所有网站都离不开它'],
+          ['TypeScript', '大型前端', 'JavaScript 加类型，更安全'],
+          ['HTML / CSS', '网页骨架和样式', '做网页的必备两件套'],
+          ['Java', '安卓 App / 企业后台', '大公司的主力'],
+          ['C', '操作系统 / 嵌入式', '打下最硬的基础'],
+          ['C++', '游戏引擎 / 图形 / 竞赛', '快、强、难'],
+          ['C#', 'Windows 软件 / Unity 游戏', '微软生态'],
+          ['Go', '云服务 / 后台服务', '简单高效、谷歌出品'],
+          ['Rust', '系统编程', '又快又安全'],
+          ['PHP', '网站后台', '建站最快的老将'],
+          ['SQL', '数据库查询', '不会 SQL 就没法跟数据打交道'],
+          ['Swift / Kotlin', '手机 App', '苹果 / 安卓'],
+          ['Ruby', '网站开发', '写起来很舒服'],
+          ['Shell', '命令行自动化', '让电脑替你跑批处理']
+        ])}`,
+      points: ['兴趣入门：Scratch → Python', '做网页：HTML+CSS → JavaScript', '做 App：Swift（苹果）/ Kotlin（安卓）'],
+      drills: [
+        { label: '最后敲一敲最常用的词', text: 'hello world' }
+      ]
+    },
+    {
+      id: 'p13-4',
+      title: '学习路线：从幼儿园到高中怎么走',
+      mins: '6 分钟',
+      intro: `
+        <div class="box">
+          <b>4–6 岁（幼儿园）</b>：玩不插电游戏——顺序、循环、判断、变量（第 5 阶）<br>
+          <b>6–8 岁</b>：Scratch 拖积木，做小猫走路、打地鼠<br>
+          <b>8–10 岁</b>：Python 入门，能写会算的小程序<br>
+          <b>10–12 岁</b>：网页三件套 HTML + CSS + JavaScript<br>
+          <b>12 岁以上</b>：C / C++ 打基础，或选 iOS / Android / 游戏 / 后端方向
+        </div>
+        <p><b>三条建议：</b></p>
+        <ul>
+          <li>先学<b>一门</b>学到能做出东西，别一口气学五种。</li>
+          <li>重要的不是背单词，而是知道<b>每个词有什么用</b>——所以每个词都给了中文和用途。</li>
+          <li>学完一个概念，马上用它写个小程序（哪怕只有三行）。</li>
+        </ul>`,
+      points: ['幼儿园玩概念，小学玩 Scratch / Python', '10 岁后补齐网页和 C 系列', '一门学透，胜过五门都摸一点'],
+      drills: [
+        { label: '敲一敲：送给未来的自己', text: 'keep coding' }
+      ]
+    }
+  ]
+});
+/* =========================================================
+   零基础打字课堂 · 界面与练习逻辑
+   ========================================================= */
+(function(){
+'use strict';
+
+const LSKEY = 'typing_lessons_v1';
+let progress = loadProgress();
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(LSKEY);
+    if (raw){ const p = JSON.parse(raw); if (p && p.done) return p; }
+  }catch(e){}
+  return { done: {} };
+}
+function saveProgress(){
+  try{ localStorage.setItem(LSKEY, JSON.stringify(progress)); }catch(e){}
+}
+function isDone(id){ return !!progress.done[id]; }
+function allLessons(){
+  const arr = [];
+  STAGES.forEach(function(st, si){ st.lessons.forEach(function(ls, li){ arr.push({ si: si, li: li, id: ls.id }); }); });
+  return arr;
+}
+
+/* ---------- 迷你键盘 ---------- */
+function makeQwerty(){
+  const wrap = document.createElement('div');
+  wrap.className = 'keyboard mini-board';
+  const map = {};
+  ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach(function(row, i){
+    const r = document.createElement('div');
+    r.className = 'kb-row';
+    if (i === 1) r.style.paddingLeft = '18px';
+    if (i === 2) r.style.paddingLeft = '36px';
+    Array.from(row).forEach(function(ch){
+      const k = document.createElement('div');
+      k.className = 'key';
+      k.textContent = ch;
+      k.dataset.key = ch;
+      map[ch] = k;
+      r.appendChild(k);
+    });
+    wrap.appendChild(r);
+  });
+  const r = document.createElement('div');
+  r.className = 'kb-row';
+  const sp = document.createElement('div');
+  sp.className = 'key';
+  sp.textContent = '空格';
+  map[' '] = sp;
+  r.appendChild(sp);
+  wrap.appendChild(r);
+  return { el: wrap, map: map };
+}
+
+function makeT9(){
+  const wrap = document.createElement('div');
+  wrap.className = 't9pad';
+  const map = {};
+  const rows = [
+    [['1', '符号'], ['2', 'abc'], ['3', 'def']],
+    [['4', 'ghi'], ['5', 'jkl'], ['6', 'mno']],
+    [['7', 'pqrs'], ['8', 'tuv'], ['9', 'wxyz']],
+    [['⌫', '删除'], ['0', '空格'], ['⏎', '换行']]
+  ];
+  rows.forEach(function(row){
+    const r = document.createElement('div');
+    r.className = 'kb-row';
+    row.forEach(function(kv){
+      const k = document.createElement('div');
+      k.className = 'key k9';
+      k.innerHTML = '<span>' + kv[0] + '</span><span class="sub">' + kv[1] + '</span>';
+      k.dataset.key = kv[0];
+      if (/^[2-9]$/.test(kv[0])) map[kv[0]] = k;
+      r.appendChild(k);
+    });
+    wrap.appendChild(r);
+  });
+  return { el: wrap, map: map };
+}
+
+/* ---------- 单题练习 ---------- */
+function makeDrill(drill, onDone){
+  const card = document.createElement('div');
+  card.className = 'drill-card';
+
+  const label = document.createElement('div');
+  label.className = 'd-label';
+  label.textContent = drill.label;
+  card.appendChild(label);
+
+  const boardType = drill.board || 'qwerty';
+  const board = (boardType === 't9') ? makeT9() : makeQwerty();
+  card.appendChild(board.el);
+  const map = board.map;
+
+  const area = document.createElement('div');
+  area.className = 'drill-area';
+  const textEl = document.createElement('div');
+  textEl.className = 'text';
+  const tchars = Array.from(drill.text);
+  const spans = tchars.map(function(ch){
+    const s = document.createElement('span');
+    s.className = 'ch';
+    s.textContent = (ch === ' ') ? '\u00a0' : ch;
+    textEl.appendChild(s);
+    return s;
+  });
+  const ta = document.createElement('textarea');
+  ta.className = 'd-input';
+  ta.spellcheck = false;
+  ta.autocapitalize = 'off';
+  ta.autocomplete = 'off';
+  ta.setAttribute('aria-label', drill.label);
+
+  area.appendChild(textEl);
+  area.appendChild(ta);
+  card.appendChild(area);
+
+  const okLine = document.createElement('div');
+  okLine.className = 'drill-ok';
+  okLine.textContent = '✅ 这一题完成！';
+  okLine.style.display = 'none';
+  card.appendChild(okLine);
+
+  const hint = document.createElement('div');
+  hint.className = 'drill-hint';
+  hint.textContent = '点上面的框开始输入；打错会红色闪烁，可以按退格重来。（若输入法在中文状态，请先按 Shift 切到英文。）';
+  card.appendChild(hint);
+
+  let done = false, composing = false, lit = null;
+
+  function paintOne(){
+    const v = Array.from(ta.value);
+    for (let i = 0; i < spans.length; i++){
+      const cls = (i < v.length) ? (v[i] === tchars[i] ? 'ch correct' : 'ch wrong')
+                : (i === v.length ? 'ch current' : 'ch');
+      if (spans[i].className !== cls){
+        const prev = spans[i].className;
+        spans[i].className = cls;
+        if (cls === 'ch wrong' && prev !== 'ch wrong' && spans[i].animate){
+          spans[i].animate([
+            { backgroundColor: 'rgba(255,90,95,.6)', transform: 'translateY(3px)' },
+            { backgroundColor: 'rgba(255,90,95,.16)', transform: 'none' }
+          ], { duration: 300, easing: 'ease-out' });
+        }
+      }
+    }
+    // 键盘高亮
+    if (lit){ lit.classList.remove('next'); lit = null; }
+    const c = tchars[v.length];
+    if (!done && c !== undefined && map[c]){ lit = map[c]; lit.classList.add('next'); }
+  }
+
+  function check(){
+    if (done || composing) return;
+    let v = ta.value;
+    if (v.length > drill.text.length){ v = v.slice(0, drill.text.length); ta.value = v; }
+    paintOne();
+    if (Array.from(v).length >= tchars.length && Array.from(v).every(function(c, i){ return c === tchars[i]; })){
+      done = true;
+      ta.readOnly = true;
+      okLine.style.display = '';
+      if (lit){ lit.classList.remove('next'); lit = null; }
+      card.classList.add('drill-pass');
+      onDone();
+    }
+  }
+
+  ta.addEventListener('compositionstart', function(){ composing = true; });
+  ta.addEventListener('compositionend', function(){ composing = false; check(); });
+  ta.addEventListener('input', function(){ if (composing) return; check(); });
+  ta.addEventListener('paste', function(e){ e.preventDefault(); });
+  ta.addEventListener('drop', function(e){ e.preventDefault(); });
+  area.addEventListener('click', function(){ ta.focus(); });
+
+  paintOne();
+  return card;
+}
+
+/* ---------- 入口卡片 ---------- */
+let entryCard = null;
+function buildEntry(){
+  entryCard = document.createElement('section');
+  entryCard.className = 'card';
+  entryCard.id = 'lessonEntry';
+  entryCard.innerHTML =
+    '<h3>零基础课堂 · 从幼儿园到五笔 · 少儿编程</h3>' +
+    '<p style="font-size:13px;color:var(--muted);margin:0 0 6px;line-height:1.7">' +
+      '11 阶递进：打字从幼儿园启蒙到五笔，编程从幼儿园指令游戏到各主流语言词表（每个词都有中文翻译和用途），进度自动保存：</p>' +
+    '<div class="roadmap">' +
+      '<span><b>0</b> 亲子启蒙：认识键盘 / 坐姿 / 基准键</span>' +
+      '<span><b>1</b> 26 键拼音：全拼 / 选词 / 标点</span>' +
+      '<span><b>2</b> 9 键拼音：九宫格 / 候选</span>' +
+      '<span><b>3</b> 偏旁部首：结构 / 部首 / 字根键位</span>' +
+      '<span><b>4</b> 五笔字型（86 版）：字根口诀 / 拆字 / 简码</span>' +
+      '<span><b>5</b> 编程启蒙：顺序 / 循环 / 判断 / 变量</span>' +
+      '<span><b>6</b> 通用编程词汇：每个词的中文和用途</span>' +
+      '<span><b>7</b> HTML + CSS：网页的骨架和衣服</span>' +
+      '<span><b>8</b> JavaScript：让网页动起来</span>' +
+      '<span><b>9</b> Python / <b>10</b> C 语言</span>' +
+      '<span><b>11</b> C++ / Java / C#</span>' +
+      '<span><b>12</b> Go / Rust / PHP / SQL</span>' +
+      '<span><b>13</b> Scratch 与语言地图</span>' +
+    '</div>' +
+    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+      '<button class="btn primary" id="openClass">📚 进入打字课堂</button>' +
+      '<button class="btn" id="openProg">👩‍💻 进入编程课堂</button>' +
+      '<span id="classProgress" style="font-size:12.5px;color:var(--muted)"></span>' +
+    '</div>';
+  const wrap = document.querySelector('.wrap');
+  const anchor = wrap.querySelector('.grid2') || wrap.firstChild;
+  wrap.insertBefore(entryCard, anchor);
+  entryCard.querySelector('#openClass').addEventListener('click', openClass);
+  entryCard.querySelector('#openProg').addEventListener('click', function(){ openClass(5); });
+  updateEntryProgress();
+}
+
+function updateEntryProgress(){
+  const total = allLessons().length;
+  const doneN = allLessons().filter(function(l){ return isDone(l.id); }).length;
+  const el = document.getElementById('classProgress');
+  if (el) el.textContent = '已完成 ' + doneN + ' / ' + total + ' 关';
+  updateEntryProgress._done = doneN;
+}
+
+/* ---------- 课堂面板 ---------- */
+let mask = null, stageList = null, pane = null, cur = { si: 0, li: 0 };
+
+function buildMask(){
+  mask = document.createElement('div');
+  mask.className = 'class-mask';
+  mask.innerHTML =
+    '<div class="class-panel">' +
+      '<div class="class-head">' +
+        '<h2>📚 零基础课堂 · 打字 + 编程</h2>' +
+        '<button class="btn ghost" id="closeClass">✕ 关闭</button>' +
+      '</div>' +
+      '<div class="class-body">' +
+        '<aside id="stageList"></aside>' +
+        '<main id="lessonPane"></main>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(mask);
+  stageList = mask.querySelector('#stageList');
+  pane = mask.querySelector('#lessonPane');
+  mask.querySelector('#closeClass').addEventListener('click', closeClass);
+  mask.addEventListener('click', function(e){ if (e.target === mask) closeClass(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && mask.classList.contains('show')) closeClass();
+  });
+}
+
+function renderStageList(){
+  stageList.innerHTML = '';
+  STAGES.forEach(function(st, si){
+    const t = document.createElement('div');
+    t.className = 'stg-title';
+    t.textContent = st.name;
+    stageList.appendChild(t);
+    st.lessons.forEach(function(ls, li){
+      const b = document.createElement('button');
+      b.className = 'lsn' + (isDone(ls.id) ? ' done' : '') +
+                    (cur.si === si && cur.li === li ? ' active' : '');
+      b.innerHTML = '<span class="mk">' + (isDone(ls.id) ? '✓' : '□') + '</span><span>' + ls.title + '</span>';
+      b.addEventListener('click', function(){ openLesson(si, li); });
+      stageList.appendChild(b);
+    });
+  });
+}
+
+function openLesson(si, li){
+  cur = { si: si, li: li };
+  renderStageList();
+  const st = STAGES[si], ls = st.lessons[li];
+  const doneNow = isDone(ls.id);
+
+  const pointsHtml = ls.points && ls.points.length
+    ? '<div class="box"><b>本关要点</b><ul>' + ls.points.map(function(p){ return '<li>' + p + '</li>'; }).join('') + '</ul></div>'
+    : '';
+
+  pane.innerHTML =
+    '<h3>' + ls.title + (doneNow ? '<span class="stage-badge">已完成</span>' : '') + '</h3>' +
+    '<div class="lsn-meta">' + st.name + ' · ' + st.age + ' · 建议 ' + ls.mins + '</div>' +
+    '<div class="lsn-body">' + ls.intro + '</div>' +
+    pointsHtml +
+    '<div class="drill-wrap"><div class="dw-title">✍️ 动手练一练</div></div>';
+
+  const holder = pane.querySelector('.drill-wrap');
+  let finishedCount = 0;
+  const need = ls.drills.length;
+  ls.drills.forEach(function(d, di){
+    const card = makeDrill(d, function(){
+      finishedCount++;
+      if (finishedCount >= need && !isDone(ls.id)){
+        progress.done[ls.id] = Date.now();
+        saveProgress();
+        renderStageList();
+        updateEntryProgress();
+        const h3 = pane.querySelector('h3');
+        if (h3 && !h3.querySelector('.stage-badge')){
+          const badge = document.createElement('span');
+          badge.className = 'stage-badge';
+          badge.textContent = '已完成';
+          h3.appendChild(badge);
+        }
+      }
+    });
+    holder.appendChild(card);
+  });
+
+  pane.scrollTop = 0;
+  const first = pane.querySelector('textarea.d-input');
+  if (first) setTimeout(function(){ try{ first.focus({ preventScroll: true }); }catch(e){ first.focus(); } }, 60);
+}
+
+function openClass(si){
+  window.dispatchEvent(new Event('blur'));   // 让主页计时暂停
+  if (!mask) buildMask();
+  if (typeof si === 'number' && STAGES[si]){
+    cur = { si: si, li: 0 };                       // 指定从某一阶开始（如点「进入编程课堂」）
+  } else {
+    // 打开时定位到第一关未完成的
+    const all = allLessons();
+    const firstUndone = all.find(function(l){ return !isDone(l.id); });
+    const target = firstUndone || all[0];
+    cur = { si: target.si, li: target.li };
+  }
+  mask.classList.add('show');
+  renderStageList();
+  openLesson(cur.si, cur.li);
+}
+
+function closeClass(){
+  if (mask) mask.classList.remove('show');
+  updateEntryProgress();
+}
+
+buildEntry();
+})();
+
+</script>
+
+<!-- ================= 手机适配 + PWA ================= -->
+<script>
+/* =========================================================
+   手机 / 触屏适配 + PWA（安装到主屏幕、离线可用）
+   ========================================================= */
+(function(){
+'use strict';
+
+var body = document.body;
+var kb = document.getElementById('keyboard');
+var input = document.getElementById('input');
+var contentSel = document.getElementById('contentSel');
+var textBox = document.getElementById('text');
+
+/* Shift 键上的符号 */
+var SHIFT_OF = {
+  '`': '~', '1': '!', '2': '@', '3': '#', '4': '$', '5': '%', '6': '^', '7': '&', '8': '*', '9': '(', '0': ')',
+  '-': '_', '=': '+', '[': '{', ']': '}', '\\': '|', ';': ':', "'": '"', ',': '<', '.': '>', '/': '?'
+};
+
+var isMobile = false;
+var shiftOn = false;
+
+/* ---------- 小工具 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('mtoast');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'mtoast';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+
+function mobileTipEl(){
+  var tip = document.getElementById('mobileTip');
+  if (!tip){
+    tip = document.createElement('div');
+    tip.id = 'mobileTip';
+    kb.parentNode.insertBefore(tip, kb.nextSibling);
+  }
+  return tip;
+}
+
+function syncInputMode(){
+  if (!isMobile) return;
+  var content = contentSel.value;
+  // 中文必须借助系统输入法；英文/代码用页面内的屏幕键盘，避免弹出系统键盘挡住内容
+  try{ input.setAttribute('inputmode', content === 'zh' ? 'text' : 'none'); }catch(e){}
+  body.classList.toggle('tapmode', content !== 'zh');
+  var tip = mobileTipEl();
+  tip.innerHTML = content === 'zh'
+    ? '📱 中文模式：<b>轻点上面的文字区</b>，用手机自带输入法打字；下面的键盘只作指法提示。想用手指直接点屏练习，请切到「英文单词」或「编程代码」。'
+    : '📱 屏幕键盘已开启：<b>直接点下面的按键</b>就能打字（Shift 切换大小写和符号，⌫ 退格）。不用弹系统键盘，也不遮挡内容。';
+}
+
+function dispatchInput(){
+  var ev;
+  try{ ev = new Event('input', { bubbles: true }); }catch(e){ ev = document.createEvent('Event'); ev.initEvent('input', true, true); }
+  input.dispatchEvent(ev);
+}
+
+function insertText(txt){
+  var target = textBox.textContent;
+  var v = input.value + txt;
+  if (v.length > target.length) v = v.slice(0, target.length);
+  input.value = v;
+  dispatchInput();
+}
+
+function backspace(){
+  if (!input.value) return;
+  input.value = input.value.slice(0, -1);
+  dispatchInput();
+}
+
+function flashKey(key){
+  if (!key) return;
+  key.classList.add('pressed');
+  setTimeout(function(){ key.classList.remove('pressed'); }, 110);
+}
+
+/* ---------- 点按虚拟键盘打字 ---------- */
+kb.addEventListener('click', function(e){
+  if (!isMobile) return;
+  var key = e.target && e.target.closest ? e.target.closest('.key') : null;
+  if (!key) return;
+  var id = key.dataset.key;
+  if (!id) return;
+
+  if (id === 'shift-l' || id === 'shift-r'){
+    shiftOn = !shiftOn;
+    kb.classList.toggle('shift-on', shiftOn);
+    return;
+  }
+  if (id === 'Caps' || id === 'Tab') return;
+
+  if (id === 'Backspace'){ flashKey(key); backspace(); return; }
+  if (id === 'Enter'){ flashKey(key); insertText('\n'); return; }
+  if (id === 'Space'){ flashKey(key); insertText(' '); return; }
+
+  if (contentSel.value === 'zh'){
+    toast('中文内容：请点上面的文字区，用手机输入法打字；或切到英文 / 代码用屏幕键盘');
+    return;
+  }
+
+  var ch = id;                       // 主字符（字母为小写、符号本身）
+  if (shiftOn){
+    if (/[a-z]/.test(id)) ch = id.toUpperCase();
+    else if (SHIFT_OF[id]) ch = SHIFT_OF[id];
+  }
+  if (ch.length !== 1) return;
+  flashKey(key);
+  insertText(ch);
+  if (shiftOn && /[a-z]/.test(id)){   // 字母的 Shift 只生效一次
+    shiftOn = false;
+    kb.classList.remove('shift-on');
+  }
+});
+
+/* ---------- 页面切换内容时，同步输入模式与提示 ---------- */
+contentSel.addEventListener('change', function(){ setTimeout(syncInputMode, 0); });
+
+/* 手机点文字区：中文 -> 弹系统键盘；英文/代码 -> 不弹，用屏幕键盘 */
+input.addEventListener('focus', function(){ if (isMobile) syncInputMode(); });
+
+/* ---------- 启用 ---------- */
+function detectMobile(){
+  var ua = navigator.userAgent || '';
+  var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+  var phone = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS|Windows Phone/i.test(ua);
+  var narrow = (window.innerWidth || document.documentElement.clientWidth || 1024) <= 760;
+  return (phone && touch) || (narrow && touch) || (narrow && phone);
+}
+
+function enableMobile(){
+  isMobile = true;
+  body.classList.add('is-mobile');
+  syncInputMode();
+}
+
+if (detectMobile()) enableMobile();
+
+/* 横竖屏 / 窗口尺寸变化时重新判断 */
+var rt = null;
+window.addEventListener('resize', function(){
+  clearTimeout(rt);
+  rt = setTimeout(function(){
+    var m = detectMobile();
+    if (m && !isMobile) enableMobile();
+    if (!m && isMobile){
+      isMobile = false;
+      body.classList.remove('is-mobile', 'tapmode');
+      try{ input.removeAttribute('inputmode'); }catch(e){}
+    }
+  }, 200);
+});
+
+/* ---------- PWA：安装到主屏幕 + 离线缓存 ---------- */
+var deferredPrompt = null;
+var btnInstall = document.getElementById('btnInstall');
+
+function showInstallButton(){ if (btnInstall) btnInstall.style.display = ''; }
+
+if (btnInstall){
+  btnInstall.addEventListener('click', function(){
+    if (deferredPrompt){
+      deferredPrompt.prompt();
+      if (deferredPrompt.userChoice && deferredPrompt.userChoice.then){
+        deferredPrompt.userChoice.then(function(){ deferredPrompt = null; btnInstall.style.display = 'none'; });
+      }
+      return;
+    }
+    toast('iPhone：点浏览器底部的「分享」→「添加到主屏幕」；Android：浏览器菜单 →「安装应用 / 添加到主屏幕」');
+  });
+}
+
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallButton();
+});
+
+window.addEventListener('appinstalled', function(){
+  if (btnInstall) btnInstall.style.display = 'none';
+  toast('已安装：以后从桌面图标直接打开，离线也能用');
+});
+
+/* iOS Safari 没有 beforeinstallprompt，单独把按钮显示出来给提示 */
+(function(){
+  var ua = navigator.userAgent || '';
+  var iosSafari = /iPad|iPhone|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS/.test(ua);
+  var standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  if (iosSafari && !standalone) showInstallButton();
+})();
+
+if ('serviceWorker' in navigator){
+  var host = location.hostname;
+  var okProto = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
+  if (okProto){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+}
+
+/* 供调试 / 自动化测试使用 */
+window.TypingMobile = {
+  toast: toast,
+  insert: insertText,
+  backspace: backspace,
+  enable: enableMobile,
+  isMobile: function(){ return isMobile; },
+  state: function(){ return { isMobile: isMobile, shiftOn: shiftOn, tapmode: body.classList.contains('tapmode') }; }
+};
+
+})();
+
+</script>
+<script>
+/* ================= 系统更新（版本检查 · 更新推送 · 更新日志） ================= */
+(function(){
+'use strict';
+
+var body = document.body;
+var APP_VERSION = '1.5.0';
+
+/* 每个版本的更新内容（以后发新版：在这里最前面加一条，同时改 APP_VERSION 与 version.json） */
+var CHANGELOG = [
+  { v: '1.5.0', d: '2026-12-29', items: [
+    '新增「少儿编程课堂」：第 5～13 阶，从幼儿园的指令游戏一直到各主流编程语言，共 32 关',
+    '每个编程单词都配了中文翻译 + 一句话说明「有什么用」',
+    '覆盖 HTML / CSS、JavaScript、Python、C、C++、Java、C#、Go、Rust、PHP、SQL、Scratch 等',
+    '编程启蒙从顺序、循环、判断、变量、捉 Bug 讲起，幼儿园就能玩',
+    '入口卡片新增「👩💻 进入编程课堂」按钮，直达编程部分'
+  ]},
+  { v: '1.4.0', d: '2026-12-29', items: [
+    '新增「系统更新」：自动检查新版本，发现后在页面底部推送提示条，一键更新',
+    '新增更新日志，随时回看每个版本改了什么',
+    '离线缓存升级：联网时优先取最新页面，断网时自动用缓存',
+    '页面显示当前版本号，方便对比'
+  ]},
+  { v: '1.3.0', d: '2026-12-29', items: [
+    '手机适配：虚拟键盘可直接点按打字，适配全面屏安全区',
+    '可安装到手机主屏幕（PWA），安装后离线也能用'
+  ]},
+  { v: '1.2.0', d: '2026-12-29', items: [
+    '零基础课堂：5 阶 27 关，从幼儿园亲子启蒙一直练到五笔字型'
+  ]},
+  { v: '1.0.0', d: '2026-12-28', items: [
+    '初版：中文 / 英文 / 代码三类内容，新手 / 进阶 / 专业三级难度',
+    '虚拟键盘指法高亮、WPM 与准确率统计、错误热力、错音、错词本、进步曲线'
+  ]}
+];
+
+/* ---------- 小工具 ---------- */
+function notify(msg){
+  if (window.TypingMobile && typeof window.TypingMobile.toast === 'function'){
+    window.TypingMobile.toast(msg);
+    return;
+  }
+  var el = document.getElementById('mtoast');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'mtoast';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el.__t);
+  el.__t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function parts(v){
+  return String(v == null ? '' : v).split('.').map(function(n){ return parseInt(n, 10) || 0; });
+}
+function cmpVer(a, b){
+  var x = parts(a), y = parts(b);
+  for (var i = 0; i < 3; i++){
+    var m = x[i] || 0, n = y[i] || 0;
+    if (m !== n) return m > n ? 1 : -1;
+  }
+  return 0;
+}
+function el(tag, cls, html){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+
+/* ---------- 状态 ---------- */
+var latest = null;        // 远端 version.json 的内容
+var swWaiting = null;     // 已安装、正在等待生效的新 Service Worker
+var wantReload = false;
+var lastCheck = 0;
+var CHECK_INTERVAL = 10 * 60 * 1000;   // 自动检查的最小间隔
+
+/* ---------- 1. 更新卡片 ---------- */
+var card, stateEl, latestEl, bar, barText, logMask;
+
+function buildCard(){
+  card = el('div', 'card upd-card');
+  card.id = 'updCard';
+  card.innerHTML =
+    '<div class="upd-head">' +
+      '<h3 style="margin:0">🔄 系统更新 <span class="upd-ver" id="updVer">当前 <b>v' + APP_VERSION + '</b></span></h3>' +
+      '<span class="upd-ver" id="updState">正在检查…</span>' +
+    '</div>' +
+    '<div id="updLatest"></div>' +
+    '<div class="upd-actions">' +
+      '<button class="btn" id="btnCheckUpd">检查更新</button>' +
+      '<button class="btn" id="btnUpdLog">查看更新日志</button>' +
+    '</div>';
+
+  var grid = document.querySelector('.grid2');
+  if (grid && grid.parentNode){
+    grid.parentNode.insertBefore(card, grid.nextSibling);
+  } else {
+    body.appendChild(card);
+  }
+
+  stateEl = card.querySelector('#updState');
+  latestEl = card.querySelector('#updLatest');
+
+  card.querySelector('#btnCheckUpd').addEventListener('click', function(){
+    stateEl.textContent = '正在检查…';
+    checkUpdate(false);
+  });
+  card.querySelector('#btnUpdLog').addEventListener('click', openLog);
+
+  renderLatest();
+}
+
+function latestEntry(){
+  if (latest && latest.version === APP_VERSION){
+    return { v: latest.version, d: latest.date || '', items: latest.notes || [] };
+  }
+  return CHANGELOG[0];
+}
+
+function renderLatest(){
+  var e = latestEntry();
+  if (!latestEl || !e) return;
+  var html = '<div class="upd-item"><span class="upd-item-v">v' + e.v + '</span>' +
+             (e.d ? '<span class="upd-item-d">' + e.d + '</span>' : '') + '<ul>';
+  (e.items || []).forEach(function(t){ html += '<li>' + t + '</li>'; });
+  html += '</ul></div>';
+  latestEl.innerHTML = html;
+}
+
+function setState(txt){ if (stateEl) stateEl.textContent = txt; }
+
+/* ---------- 2. 底部推送提示条 ---------- */
+function buildBar(){
+  bar = el('div');
+  bar.id = 'updateBar';
+  bar.innerHTML =
+    '<span class="upd-text" id="updBarText">发现新版本</span>' +
+    '<button id="updGo">立即更新</button>' +
+    '<button class="upd-x" id="updNo">稍后</button>';
+  body.appendChild(bar);
+  barText = bar.querySelector('#updBarText');
+  bar.querySelector('#updGo').addEventListener('click', function(){
+    bar.classList.remove('show');
+    applyUpdate();
+  });
+  bar.querySelector('#updNo').addEventListener('click', function(){
+    bar.classList.remove('show');
+  });
+}
+
+function showBar(info){
+  if (!bar) buildBar();
+  if (info && info.version){
+    barText.textContent = '✨ 发现新版本 v' + info.version;
+    if (!swWaiting) setState('发现新版本 v' + info.version + '，点「立即更新」');
+  } else {
+    barText.textContent = '✨ 应用已更新，点此刷新启用';
+    if (swWaiting) setState('检测到新版本，点「立即更新」刷新');
+  }
+  bar.classList.add('show');
+}
+
+/* ---------- 3. 更新日志弹窗 ---------- */
+function buildLog(){
+  logMask = el('div', 'modal-mask hidden');
+  logMask.id = 'updMask';
+  logMask.innerHTML =
+    '<div class="modal">' +
+      '<h2>📜 更新日志</h2>' +
+      '<div id="updLogBody" style="max-height:56vh; overflow:auto;"></div>' +
+      '<div class="modal-actions" style="margin-top:18px;">' +
+        '<button class="btn" id="btnUpdLogClose">关闭</button>' +
+        '<button class="btn primary" id="btnUpdLogCheck">检查更新</button>' +
+      '</div>' +
+    '</div>';
+  body.appendChild(logMask);
+
+  logMask.addEventListener('click', function(ev){ if (ev.target === logMask) closeLog(); });
+  logMask.querySelector('#btnUpdLogClose').addEventListener('click', closeLog);
+  logMask.querySelector('#btnUpdLogCheck').addEventListener('click', function(){
+    closeLog();
+    stateEl.textContent = '正在检查…';
+    checkUpdate(false);
+  });
+}
+
+function fillLog(){
+  var box = logMask.querySelector('#updLogBody');
+  var list = CHANGELOG.slice();
+  if (latest && latest.version && cmpVer(latest.version, list[0].v) > 0){
+    list.unshift({ v: latest.version, d: latest.date || '', items: latest.notes || [] });
+  }
+  var html = '';
+  list.forEach(function(e){
+    html += '<div class="upd-item"><span class="upd-item-v">v' + e.v + '</span>' +
+            (e.v === APP_VERSION ? '<span class="upd-item-d">← 当前版本</span>' : '') +
+            (e.d ? '<span class="upd-item-d">' + e.d + '</span>' : '') + '<ul>';
+    (e.items || []).forEach(function(t){ html += '<li>' + t + '</li>'; });
+    html += '</ul></div>';
+  });
+  box.innerHTML = html;
+}
+
+function openLog(){
+  if (!logMask) buildLog();
+  fillLog();
+  logMask.classList.remove('hidden');
+}
+function closeLog(){ if (logMask) logMask.classList.add('hidden'); }
+
+/* ---------- 4. 检查更新 ---------- */
+function checkUpdate(silent){
+  if (location.protocol === 'file:'){
+    setState('本地文件（file://）无法在线检查更新');
+    if (!silent) notify('本地文件无法检查更新：把文件上传到网站后，打开即可自动收到更新');
+    return Promise.resolve(null);
+  }
+  lastCheck = Date.now();
+  return fetch('./version.json?_=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function(info){
+      latest = info;
+      var newer = !!(info && info.version) && cmpVer(info.version, APP_VERSION) > 0;
+      if (newer){
+        setState('发现新版本 v' + info.version + '，点底部「立即更新」');
+        showBar(info);
+        if (!silent) notify('发现新版本 v' + info.version);
+      } else if (swWaiting){
+        showBar(null);
+      } else {
+        setState('已是最新版本 v' + APP_VERSION);
+        if (!silent) notify('已是最新版本 v' + APP_VERSION);
+      }
+      if (logMask && !logMask.classList.contains('hidden')) fillLog();
+      renderLatest();
+      return info;
+    })
+    .catch(function(){
+      if (!silent){
+        setState('检查失败：可能处于离线状态');
+        notify('检查更新失败：请检查网络后重试');
+      }
+      return null;
+    });
+}
+
+/* ---------- 5. 立即更新 ---------- */
+function applyUpdate(){
+  if (swWaiting){
+    wantReload = true;
+    try{ swWaiting.postMessage({ type: 'SKIP_WAITING' }); }catch(e){}
+    setTimeout(function(){ location.reload(); }, 1200);
+    return;
+  }
+  location.reload();
+}
+
+/* ---------- 6. 监听 Service Worker 的更新 ---------- */
+function flagNewSW(worker){
+  swWaiting = worker;
+  showBar(latest && cmpVer(latest.version, APP_VERSION) > 0 ? latest : null);
+  try{
+    worker.addEventListener('statechange', function(){
+      if (worker.state === 'redundant'){ swWaiting = null; }
+    });
+  }catch(e){}
+}
+
+function initSW(){
+  if (!('serviceWorker' in navigator)) return;
+  var host = location.hostname;
+  if (!(location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1')) return;
+
+  try{
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (wantReload){ wantReload = false; location.reload(); }
+    });
+  }catch(e){}
+
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if (!reg) return;
+    if (reg.waiting) flagNewSW(reg.waiting);
+    reg.addEventListener('updatefound', function(){
+      var nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', function(){
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) flagNewSW(nw);
+      });
+    });
+  }).catch(function(){});
+}
+
+/* ---------- 7. 自动推送：加载后检查、回到页面检查、联网后检查 ---------- */
+function autoCheck(){
+  if (Date.now() - lastCheck < CHECK_INTERVAL) return;
+  checkUpdate(true);
+  try{
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration){
+      navigator.serviceWorker.getRegistration().then(function(reg){ if (reg) reg.update(); }).catch(function(){});
+    }
+  }catch(e){}
+}
+
+function boot(){
+  buildCard();
+  buildBar();
+
+  /* 顶部品牌旁显示版本号，点一下即检查更新 */
+  try{
+    var brand = document.querySelector('.brand');
+    if (brand){
+      var tag = el('span', 'upd-ver', 'v' + APP_VERSION);
+      tag.id = 'verTag';
+      tag.style.marginLeft = '8px';
+      tag.style.cursor = 'pointer';
+      tag.title = '点击检查更新';
+      brand.appendChild(tag);
+      tag.addEventListener('click', function(){ checkUpdate(false); });
+    }
+  }catch(e){}
+
+  initSW();
+  setTimeout(function(){ checkUpdate(true); }, 1200);
+  setInterval(autoCheck, 30 * 60 * 1000);
+
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) autoCheck();
+  });
+  window.addEventListener('online', function(){ autoCheck(); });
+}
+
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+
+/* 供调试 / 自动化测试使用 */
+window.TypingUpdate = {
+  version: APP_VERSION,
+  changelog: CHANGELOG,
+  cmpVer: cmpVer,
+  checkUpdate: checkUpdate,
+  applyUpdate: applyUpdate,
+  showBar: showBar,
+  openLog: openLog,
+  flagNewSW: flagNewSW,
+  state: function(){
+    return {
+      version: APP_VERSION,
+      latest: latest && latest.version || null,
+      barVisible: !!(bar && bar.classList.contains('show')),
+      stateText: stateEl ? stateEl.textContent : '',
+      hasWaitingSW: !!swWaiting
+    };
+  }
+};
+
+})();
+</script>
+</body>
+</html>
