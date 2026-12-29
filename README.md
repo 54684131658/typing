@@ -5,7 +5,7 @@
 | 文件 | 说明 |
 |---|---|
 | `index.html` | 入口跳转页（GitHub Pages 默认打开首页，靠它跳到 typing.html） |
-| `typing.html` | 主程序（打字 + 零基础课堂 + 少儿编程 + 手机适配 + 系统更新），v1.5.0 |
+| `typing.html` | 主程序（打字 + 零基础课堂 + 少儿编程 + 手机适配 + 系统更新），v1.8.0 |
 | `manifest.webmanifest` | 让浏览器识别为可安装应用 |
 | `sw.js` | 离线缓存（Service Worker） |
 | `version.json` | 版本号与更新说明（在线更新判断用） |
