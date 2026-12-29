@@ -14,6 +14,7 @@
 | `使用说明.md` | 完整使用 + 发新版说明 |
 | `如何发布到GitHubPages.md` | **上手就看这个**：从注册 GitHub 到上线网址的完整步骤 |
 | `typing-v2.0.0.apk` / `typing-v1.8.0.apk` | 安卓离线安装包（可选；仓库根目录可直接下载） |
+| `typing-pc-v2.0.0.zip` | Windows 电脑端（WebView2，绿色便携版；下载解压后运行 指尖练习.exe） |
 
 👉 第一次发布：打开 `如何发布到GitHubPages.md`，照着第 0～4 步做，大约 10 分钟就能得到网址。
 
