@@ -899,6 +899,7 @@ body:not(.light) .py-pick{ border-color: #3a3d46; }
 .py-lesson:active{ background: var(--k-soft); }
 
 </style>
+<link rel="stylesheet" href="./extras.css">
 </head>
 <body>
 <div class="wrap">
@@ -3610,10 +3611,18 @@ window.TypingMobile = {
 'use strict';
 
 var body = document.body;
-var APP_VERSION = '1.8.0';
+var APP_VERSION = '2.0.0';
 
 /* 每个版本的更新内容（以后发新版：在这里最前面加一条，同时改 APP_VERSION 与 version.json） */
 var CHANGELOG = [
+  { v: '2.0.0', d: '2026-12-29', items: [
+    '新增「扩展中心」：游戏专区（字母雨 / 单词消消乐 / 键位打地鼠）、自定义课程、数据报告、打字测试、数字小键盘、小鹤双拼',
+    '数据报告：汇总主界面与扩展练习，展示速度趋势、易错按键、成长成就、游戏最高分',
+    '自定义课程：把自己的文章、单词表或代码保存在本机，随时拿来练打字',
+    '三款原创打字小游戏，无排行榜、无对战，成绩只保存在本机',
+    '无账号、无社交、无比赛、无教师后台、无广告、无收费；所有练习数据只保存在本地',
+    '电脑端与手机端自适应：桌面走左侧导航，手机走「扩展」悬浮入口'
+  ]},
   { v: '1.8.0', d: '2026-12-29', items: [
     '新增「拼音乐园」：声母 23、韵母 24、整体认读音节 16，点一下就朗读',
     '新增「听写练习」：听读音，从 4 个字母里选出正确的，共 63 题，带错误计数',
@@ -4508,7 +4517,7 @@ function buildSide(){
   var side = el('aside', '', '');
   side.id = 'kSide';
   side.innerHTML =
-    '<div class="k-side-brand">⌨️ 指尖练习<span id="kSideVer">v1.8.0</span></div>' +
+    '<div class="k-side-brand">⌨️ 指尖练习<span id="kSideVer">v2.0.0</span></div>' +
     '<div class="k-side-h">打字课程</div>' +
     '<button class="k-side-item" type="button" data-content="zh">📄 中文文章</button>' +
     '<button class="k-side-item" type="button" data-content="en">🔤 英文单词</button>' +
@@ -4578,7 +4587,7 @@ function boot(){
   document.addEventListener('click', _r, true);
   setTimeout(function(){ splitSentences(); syncCurrentLine(); }, 300);
   window.TypingSkin = {
-    version: '1.8.0',
+    version: '2.0.0',
     openSheet: openSheet,
     closeSheet: closeSheet,
     syncTabs: syncTabs,
@@ -5180,7 +5189,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else boot();
 
 window.TypingPinyin = {
-  version: '1.8.0',
+  version: '2.0.0',
   open: open,
   close: close,
   go: go,
@@ -5209,5 +5218,6 @@ window.TypingPinyin = {
 })();
 
 </script>
+<script src="./extras.js"></script>
 </body>
 </html>

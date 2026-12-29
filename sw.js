@@ -1,10 +1,12 @@
 /* 指尖练习 · Service Worker（离线缓存 + 更新推送）
  * 发新版时只需把 CACHE 的版本号加一，并同步更新 version.json 和页面里的 APP_VERSION。
  */
-const CACHE = 'typing-app-v4';
+const CACHE = 'typing-app-v5';
 const ASSETS = [
   './',
   './typing.html',
+  './extras.css',
+  './extras.js',
   './manifest.webmanifest',
   './version.json',
   './icon-192.png',

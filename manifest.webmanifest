@@ -1,7 +1,7 @@
 {
   "name": "指尖练习 · 打字训练",
   "short_name": "指尖练习",
-  "description": "从幼儿园启蒙到五笔、再到各主流编程语言的零基础打字 + 编程学习：指法、拼音、9键、偏旁、五笔、HTML/CSS、JavaScript、Python、C、C++、Java、Go 等，含 WPM 统计与离线使用。",
+  "description": "指尖练习：指法、拼音、中文、英文、编程、双拼、数字小键盘、打字测试、游戏与自定义课程；无广告、无收费，可离线使用。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./typing.html",
@@ -46,5 +46,5 @@
       "description": "直接进入打字练习"
     }
   ],
-  "version": "1.8.0"
+  "version": "2.0.0"
 }
